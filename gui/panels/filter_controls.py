@@ -11,7 +11,8 @@ from processing.filters import FilterConfig, design_filter
 
 class FilterControls(QGroupBox):
     configuration_changed = Signal(bool, str, str, float, float, str, int)
-    _UI_VERSION = 'FILTER_PANEL_V4'
+    _UI_VERSION = 'FILTER_PANEL_V5'
+    # FILTER_PANEL_INTERACTION_V5
 
     def __init__(self, parent=None):
         super().__init__('Filtros digitales', parent)
@@ -114,18 +115,20 @@ class FilterControls(QGroupBox):
             self.markers.append(marker)
         layout.addWidget(self.response)
         self._scope_v4_refresh()
-        self.preview_note = QLabel('Respuesta teórica del diseño seleccionado (no FFT de la señal).')
+        self.preview_note = QLabel('Vista previa del diseño seleccionado (no FFT de la señal).')
         self.preview_note.setWordWrap(True)
         layout.addWidget(self.preview_note)
         self.validation = QLabel('')
         self.validation.setWordWrap(True)
-        layout.addWidget(self.validation)
         buttons = QHBoxLayout()
-        self.apply_button = QPushButton('Aplicar configuración')
+        self.apply_button = QPushButton('Sin cambios')
         self.reset_button = QPushButton('Restablecer')
         buttons.addWidget(self.apply_button, 2)
         buttons.addWidget(self.reset_button, 1)
-        layout.addLayout(buttons)
+        layout.insertLayout(2, buttons)
+        layout.insertWidget(3, self.validation)
+        self.apply_button.setEnabled(False)
+        self._refresh_action()
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.setInterval(120)
@@ -153,6 +156,8 @@ class FilterControls(QGroupBox):
         self.curve.setPen(pg.mkPen(day_color('#6cdb97', '#007D65'), width=2))
         for marker in self.markers:
             marker.setPen(pg.mkPen(day_color('#f0bd62', '#986000'), width=1, style=Qt.PenStyle.DashLine))
+        if hasattr(self, 'apply_button'):
+            self._refresh_action()
 
     @staticmethod
     def _frequency_input(value):
@@ -177,12 +182,55 @@ class FilterControls(QGroupBox):
             cutoff_low=low, cutoff_high=high, family=self.family_combo.currentData(),
             numtaps=self.taps_combo.currentData())
 
+    @staticmethod
+    def _design_key(cfg):
+        if cfg is None:
+            return None
+        return (cfg.kind, cfg.channel, cfg.family,
+                cfg.numtaps if cfg.family == 'fir' else cfg.order,
+                cfg.cutoff_low,
+                cfg.cutoff_high if cfg.kind in ('bandpass', 'bandstop') else None)
+
+    def _has_pending(self):
+        return self._design_key(self._candidate()) != self._design_key(self._applied)
+
+    def _refresh_action(self):
+        pending = self._has_pending()
+        ready = self._valid and pending
+        self.apply_button.setEnabled(ready)
+        self.apply_button.setText('Aplicar cambios' if pending else 'Sin cambios')
+        self.apply_button.setToolTip('Confirma el diseño seleccionado' if pending else
+                                     'El diseño seleccionado ya está confirmado')
+        if ready:
+            self.apply_button.setStyleSheet(
+                'QPushButton { background-color: #E4AD49; color: #202020; '
+                'border: 1px solid #D49B36; font-weight: 600; } '
+                'QPushButton:hover { background-color: #F2C46B; }')
+        else:
+            self.apply_button.setStyleSheet('')
+        active = bool(self._applied is not None and self._applied.enabled)
+        color = day_color('#61DBBB', '#007D65') if active else day_color('#A0B5CB', '#526B83')
+        self.status_label.setStyleSheet(f'color: {color}; font-weight: 600;')
+        self.status_label.setText('Filtro activo' if active else 'Filtro desactivado')
+        if active:
+            cfg = self._applied
+            family = 'FIR Hamming' if cfg.family == 'fir' else 'IIR Butterworth'
+            self.status_label.setText(f'Filtro activo · {family} · {cfg.channel.upper()}')
+
+    def _send_config(self, cfg, enabled):
+        self.configuration_changed.emit(enabled, cfg.kind, cfg.channel,
+            cfg.cutoff_low, cfg.cutoff_high, cfg.family, cfg.numtaps)
+
     def sync_context(self, rate, config):
         """Called by the controller; never emits or resets acquisition."""
         rate = float(rate)
         if rate == self._rate and config == self._applied:
             return
+        changed = config != self._applied
         self._rate, self._applied = rate, config
+        if changed:
+            with QSignalBlocker(self.enabled_checkbox):
+                self.enabled_checkbox.setChecked(bool(config.enabled))
         self.rate_label.setText(f'Fs: {self._hz(rate)}  ·  Nyquist: {self._hz(rate/2)}')
         self._edited()
 
@@ -196,7 +244,8 @@ class FilterControls(QGroupBox):
         self.taps_combo.setVisible(fir)
         self.order_label.setVisible(True)
         self._valid = False
-        self.apply_button.setEnabled(False)
+        self._refresh_action()
+        self.validation.setText('Validando diseño…')
         self._timer.start()
 
     def _preview(self):
@@ -230,36 +279,50 @@ class FilterControls(QGroupBox):
                 if i < len(cutoffs):
                     marker.setValue(cutoffs[i])
             self._valid = True
-            wanted = self._candidate(self.enabled_checkbox.isChecked())
-            applied = self._applied
-            matches = applied is not None and all(getattr(wanted, k) == getattr(applied, k) for k in
-                ('enabled', 'kind', 'channel', 'family', 'numtaps', 'order', 'cutoff_low'))
-            if band:
-                matches = matches and wanted.cutoff_high == applied.cutoff_high
-            self.validation.setText('Configuración aplicada.' if matches else
-                'Vista previa · pulsá Aplicar configuración para confirmar. El filtro anterior sigue vigente hasta aplicar.')
+            pending = self._has_pending()
+            active = bool(self._applied is not None and self._applied.enabled)
+            self.validation.setText(
+                ('Cambios pendientes · el filtro anterior sigue activo.' if active else
+                 'Cambios pendientes · aplicá para guardar el diseño.') if pending else
+                'Configuración aplicada.')
+            color = (day_color('#F0BD62', '#986000') if pending else
+                     day_color('#A0B5CB', '#526B83'))
+            self.validation.setStyleSheet(f'color: {color};')
         except (ValueError, TypeError) as exc:
             self._valid = False
             self.curve.setData([], [])
             for marker in self.markers:
                 marker.hide()
             self.validation.setText(f'Configuración inválida: {exc}')
-        self.apply_button.setEnabled(self._valid)
+            self.validation.setStyleSheet(f"color: {day_color('#FF8585', '#A12E43')};")
+        self._refresh_action()
 
     def _toggle(self, checked):
+        self._timer.stop()
         if not checked:
-            self._send(False)
-        self._edited()
+            # Desactivar sin confirmar inadvertidamente los cambios pendientes.
+            cfg = self._applied if self._applied is not None else self._candidate(False)
+            self._send_config(cfg, False)
+            self._preview()
+            return
+        self._preview()
+        if not self._valid:
+            with QSignalBlocker(self.enabled_checkbox):
+                self.enabled_checkbox.setChecked(False)
+            return
+        self._send_config(self._candidate(), True)
+        self._preview()
+        # El controlador es la autoridad sobre la configuración efectiva.
+        with QSignalBlocker(self.enabled_checkbox):
+            self.enabled_checkbox.setChecked(bool(self._applied is not None and self._applied.enabled))
 
     def _send(self, enabled):
-        cfg = self._candidate(enabled)
-        self.configuration_changed.emit(cfg.enabled, cfg.kind, cfg.channel,
-            cfg.cutoff_low, cfg.cutoff_high, cfg.family, cfg.numtaps)
+        self._send_config(self._candidate(enabled), enabled)
 
     def _emit(self, *_):
         self._timer.stop()
         self._preview()
-        if self._valid:
+        if self._valid and self._has_pending():
             self._send(self.enabled_checkbox.isChecked())
             self._preview()
 

@@ -57,9 +57,14 @@ class CursorControls(QGroupBox):
         self.positions = []
         row = QHBoxLayout()
         for i, color in enumerate(("#33d6e8", "#ffad4d")):
-            card = QGroupBox(f"Cursor {i+1}")
-            card.setStyleSheet("QGroupBox { border: 1px solid palette(mid); border-radius: 6px; margin-top: 10px; padding-top: 8px; } QGroupBox::title { subcontrol-origin: margin; left: 8px; }")
+            card = QGroupBox()
+            card.setProperty("scopeCursorCard", True)
             col = QVBoxLayout(card)
+            col.setContentsMargins(8, 8, 8, 8)
+            col.setSpacing(6)
+            heading = QLabel(f"Cursor {i+1}", card)
+            heading.setProperty("panelHeading", True)
+            col.addWidget(heading)
             label = QLabel("—")
             label.setWordWrap(True)
             label.setStyleSheet("font-size: 15px; font-weight: 600;")

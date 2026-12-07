@@ -16,6 +16,7 @@ class XYPanel(QWidget):
         self.owner = owner
         self.scope = owner.plot
         self.math_panel = owner.controls.math_controls
+        # XY_FIXED_SCALE_V2
         self.xy_active = False
         self.last_pairs = None
         self.last_meta = None
@@ -25,6 +26,8 @@ class XYPanel(QWidget):
         row = QHBoxLayout()
         self.math_button = QPushButton('MATH · Y-T')
         self.xy_button = QPushButton('Modo X-Y')
+        self.math_button.setToolTip('Operaciones matemáticas en función del tiempo')
+        self.xy_button.setToolTip('Amplitud de un canal frente al otro, sin autoescala continua')
         self.buttons = QButtonGroup(self)
         for b in (self.math_button, self.xy_button):
             b.setCheckable(True)
@@ -70,17 +73,22 @@ class XYPanel(QWidget):
             grid.addWidget(offset, 3, i+1)
             self.offsets.append(offset)
         grid.addWidget(QLabel('Fuente'), 1, 0)
-        grid.addWidget(QLabel('Escala / div'), 2, 0)
+        grid.addWidget(QLabel('Escala por div.'), 2, 0)
         grid.addWidget(QLabel('Posición'), 3, 0)
         grid.setColumnStretch(1, 1)
         grid.setColumnStretch(2, 1)
         layout.addLayout(grid)
-        self.auto = QCheckBox('Escala automática en ambos ejes')
-        self.auto.setChecked(True)
-        layout.addWidget(self.auto)
-        self.aspect = QCheckBox('Divisiones cuadradas (1:1 visual)')
-        self.aspect.setChecked(True)
-        layout.addWidget(self.aspect)
+        self.scale_note = QLabel('Escalas fijas · X: 12 div · Y: 8 div')
+        self.scale_note.setWordWrap(True)
+        layout.addWidget(self.scale_note)
+        scale_actions = QHBoxLayout()
+        self.fit_button = QPushButton('Ajustar una vez')
+        self.fit_button.setToolTip('Ajustar las escalas a la captura actual y centrar ambos ejes; después quedan fijas')
+        self.copy_button = QPushButton('Usar escalas CH')
+        self.copy_button.setToolTip('Copiar las sensibilidades actuales de los canales seleccionados')
+        scale_actions.addWidget(self.fit_button)
+        scale_actions.addWidget(self.copy_button)
+        layout.addLayout(scale_actions)
         row = QHBoxLayout()
         self.drawing = QComboBox()
         self.drawing.addItems(['Línea', 'Puntos'])
@@ -109,6 +117,11 @@ class XYPanel(QWidget):
         self.xy_plot.setMenuEnabled(False)
         self.xy_plot.setMouseEnabled(x=False, y=False)
         self.xy_plot.hideButtons()
+        # El rango en divisiones es fijo. No bloquear el aspecto del ViewBox:
+        # un aspecto bloqueado puede ampliar uno de los rangos al redimensionar.
+        self.xy_plot.setAspectLocked(False)
+        self.xy_plot.setRange(xRange=(-6, 6), yRange=(-4, 4),
+                              padding=0, disableAutoRange=True)
         self.xy_plot.setLabel('bottom', 'X', units='div')
         self.xy_plot.setLabel('left', 'Y', units='div')
         for name in ('bottom', 'left'):
@@ -125,11 +138,17 @@ class XYPanel(QWidget):
         center.clicked.connect(self.center)
         self.csv_button.clicked.connect(self.export_csv)
         self.png_button.clicked.connect(self.export_png)
-        self.auto.toggled.connect(self.sync_controls)
+        self.fit_button.clicked.connect(self.fit_once)
+        self.copy_button.clicked.connect(self.copy_channel_scales)
+        for combo in self.sources + self.scales + [self.drawing]:
+            combo.currentIndexChanged.connect(self.refresh)
+        for offset in self.offsets:
+            offset.valueChanged.connect(self.refresh)
         self.timer = QTimer(self)
         self.timer.setInterval(80)
         self.timer.timeout.connect(self.refresh)
-        self.sync_controls()
+        self.fit_button.setEnabled(False)
+        self._update_scale_labels()
 
     def _scope_v4_refresh(self):
         self.xy_plot.setBackground(day_color('#151b24', '#FFFFFF'))
@@ -141,9 +160,49 @@ class XYPanel(QWidget):
                           if self.drawing.currentIndex() == 0 else None)
         self.curve.setSymbolBrush(day_color('#6cdb97', '#007D65'))
 
-    def sync_controls(self, *_):
-        for scale in self.scales:
-            scale.setEnabled(not self.auto.isChecked())
+    def _update_scale_labels(self):
+        for source, combo in zip(self.sources, self.scales):
+            unit = self.unit(int(source.currentData()))
+            if combo.property('xyUnit') == unit:
+                continue
+            combo.setProperty('xyUnit', unit)
+            with QSignalBlocker(combo):
+                for i in range(combo.count()):
+                    value = float(combo.itemData(i))
+                    combo.setItemText(i, f'{value:g} {unit}/div')
+
+    @staticmethod
+    def _select_scale(combo, required, *, round_up=True):
+        if not math.isfinite(required) or required <= 0:
+            return
+        values = [float(combo.itemData(i)) for i in range(combo.count())]
+        if round_up:
+            index = next((i for i, v in enumerate(values) if v >= required), len(values)-1)
+        else:
+            index = min(range(len(values)), key=lambda i: abs(math.log(values[i]/required)))
+        with QSignalBlocker(combo):
+            combo.setCurrentIndex(index)
+
+    def fit_once(self, *_):
+        # Tomar la captura actual, no una captura antigua de otros canales.
+        self.refresh()
+        if self.last_pairs is None:
+            return
+        for i, combo in enumerate(self.scales):
+            data = self.last_pairs[:, i]
+            finite = data[np.isfinite(data)]
+            if finite.size:
+                peak = float(np.max(np.abs(finite)))
+                if peak > 0:
+                    self._select_scale(combo, peak / (5.0 if i == 0 else 3.3))
+        self.center()
+
+    def copy_channel_scales(self, *_):
+        for source, combo in zip(self.sources, self.scales):
+            ch = int(source.currentData()) + 1
+            value = self.scope.channel_scales.get(ch)
+            if value is not None:
+                self._select_scale(combo, float(value), round_up=False)
         self.refresh()
 
     def activate(self, enabled):
@@ -164,14 +223,16 @@ class XYPanel(QWidget):
 
     def center(self):
         for offset in self.offsets:
-            offset.setValue(0)
+            with QSignalBlocker(offset):
+                offset.setValue(0)
         self.refresh()
 
     def swap(self):
         for pair in (self.sources, self.scales):
             a, b = (w.currentIndex() for w in pair)
-            pair[0].setCurrentIndex(b)
-            pair[1].setCurrentIndex(a)
+            with QSignalBlocker(pair[0]), QSignalBlocker(pair[1]):
+                pair[0].setCurrentIndex(b)
+                pair[1].setCurrentIndex(a)
         # Las posiciones pertenecen a cada eje, no al canal.
         self.refresh()
 
@@ -191,12 +252,14 @@ class XYPanel(QWidget):
         self.last_pairs = None
         self.last_meta = None
         self.status.setText(message)
+        self.fit_button.setEnabled(False)
         self.csv_button.setEnabled(False)
         self.png_button.setEnabled(False)
 
-    def refresh(self):
+    def refresh(self, *_):
         if not self.xy_active:
             return
+        self._update_scale_labels()
         mode = self.owner.acquisition_processor.get_mode()
         if mode not in ('sampling', 'average', 'high_resolution'):
             self.unavailable('X-Y disponible en Muestreo, Promedio y Alta resolución. Cambiá el modo de adquisición.')
@@ -218,20 +281,11 @@ class XYPanel(QWidget):
         if not valid.any():
             self.unavailable('La captura no contiene pares válidos.')
             return
-        scales = []
-        for i, combo in enumerate(self.scales):
-            if self.auto.isChecked():
-                peak = float(np.max(np.abs(data[valid, i])))
-                required = peak / (5 if i == 0 else 3.3)
-                idx = next((j for j in range(combo.count()) if combo.itemData(j) >= required), combo.count()-1) if required > 0 else combo.findData(1.0)
-                with QSignalBlocker(combo):
-                    combo.setCurrentIndex(idx)
-            scales.append(float(combo.currentData()))
-        # Dibujar en divisiones; conservar los valores físicos para CSV.
+        # No cambiar escala ni rango en cada captura. Las divisiones son
+        # unidades gráficas y los pares originales permanecen en unidades físicas.
+        scales = [float(combo.currentData()) for combo in self.scales]
         values = data / np.array(scales) + np.array([w.value() for w in self.offsets])
         values[~valid] = np.nan
-        self.xy_plot.setAspectLocked(self.aspect.isChecked(), ratio=1)
-        self.xy_plot.setRange(xRange=(-6, 6), yRange=(-4, 4), padding=0, disableAutoRange=True)
         for axis, i in (('bottom', 0), ('left', 1)):
             self.xy_plot.setLabel(axis, f'{"X" if i == 0 else "Y"} · CH{channels[i]+1} · {scales[i]:.5g} {units[i]}/div')
         points = self.drawing.currentIndex() == 1
@@ -242,7 +296,11 @@ class XYPanel(QWidget):
         self.last_pairs = data.copy()
         self.last_meta = (channels, units)
         state = 'RUN' if self.owner.running else 'STOP · última captura'
-        self.status.setText(f'{state} · {int(valid.sum())} pares · CH{channels[0]+1} → X / CH{channels[1]+1} → Y')
+        visible = valid & (np.abs(values[:, 0]) <= 6) & (np.abs(values[:, 1]) <= 4)
+        outside = int(valid.sum() - visible.sum())
+        note = f' · {outside} pares fuera de grilla (ajustá escala o posición)' if outside else ''
+        self.status.setText(f'{state} · {int(valid.sum())} pares · CH{channels[0]+1} → X / CH{channels[1]+1} → Y' + note)
+        self.fit_button.setEnabled(True)
         self.csv_button.setEnabled(True)
         self.png_button.setEnabled(True)
 
@@ -280,3 +338,23 @@ def install_xy(owner):
     math_panel = owner.controls.math_controls
     layout = math_panel.parentWidget().layout()
     layout.insertWidget(layout.indexOf(math_panel), panel)
+
+    # MATH Y-T: ajuste voluntario a la captura, seguido de escala manual fija.
+    fit_math = QPushButton('Ajustar escala MATH una vez', math_panel)
+    fit_math.setToolTip('Ajustar a la última captura, centrar MATH y fijar la escala en Manual')
+    math_panel.layout().addWidget(fit_math)
+
+    def fit_math_once():
+        result = owner.last_math
+        scale = owner._math_auto_scale(result)
+        if scale is None or not math.isfinite(scale) or scale <= 0:
+            math_panel.status_label.setText('MATH: no hay una captura con amplitud válida para ajustar.')
+            return
+        math_panel.set_auto_scale(False)
+        math_panel.set_scale_value(scale)
+        with QSignalBlocker(math_panel.position_input):
+            math_panel.position_input.setValue(0)
+        owner.plot.set_math_settings(scale=scale, position=0)
+        math_panel.status_label.setText('MATH: escala ajustada y fijada en Manual.')
+
+    fit_math.clicked.connect(fit_math_once)

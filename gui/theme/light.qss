@@ -206,7 +206,7 @@ QTabWidget::pane {
     background-color: #FAFCFF;
     border: 1px solid #B7CBE0;
     border-radius: 7px;
-    top: -1px;
+    top: 0px;
 }
 QTabBar::tab {
     background-color: #EAF2FA;
@@ -329,3 +329,40 @@ QPushButton[measurementSelector="true"][measurementChannel="ch2"]:checked { bord
 QSplitter#scopeMainSplitter::handle { background-color: #B7CADB; }
 QSplitter#scopeMainSplitter::handle:hover { background-color: #007F9C; }
 /* FIN_CONTENEDORES_TEMA_FIX_V1 */
+
+/* UI_GEOMETRY_V1: geometría común; paleta dependiente del tema. */
+QGroupBox {
+    margin-top: 16px;
+    padding: 8px 6px 6px 6px;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 10px;
+    padding: 0px 5px;
+}
+QGroupBox[compactResetHeader="true"] {
+    margin-top: 0px;
+    padding: 4px 6px 6px 6px;
+}
+QGroupBox[scopeTabContent="true"] {
+    background: transparent;
+    border: none;
+    margin: 0px;
+    padding: 0px;
+    font-weight: normal;
+}
+QGroupBox[scopeCursorCard="true"] {
+    background-color: #FFFFFF;
+    border: 1px solid #C4D3E0;
+    border-radius: 6px;
+    margin: 0px;
+    padding: 0px;
+}
+QLabel[panelHeading="true"] {
+    color: #183149;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+}
+/* FIN UI_GEOMETRY_V1 */

@@ -13,12 +13,9 @@ class SectionResetButton(QToolButton):
         self.setAccessibleName(description)
         self.setObjectName("sectionResetButton")
         self.header_label = QLabel(section.title(), section)
-        self.header_label.setStyleSheet("font-weight:600;")
+        self.header_label.setProperty("panelHeading", True)
         section.setTitle("")
         section.setProperty("compactResetHeader", True)
-        section.setStyleSheet(section.styleSheet() + """
-            QGroupBox[compactResetHeader="true"] {margin-top:0px;padding-top:4px;}
-        """)
         header = QHBoxLayout()
         header.setContentsMargins(0, 0, 0, 0)
         header.setSpacing(4)

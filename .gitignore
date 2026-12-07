@@ -62,3 +62,13 @@ temp/
 *~
 backups/
 .backups/
+
+# Respaldos generados por scripts de corrección
+*_backup/
+*_backups/
+*_backup_*/
+*_backups_*/
+.backup/
+.backups/
+backup/
+backups/

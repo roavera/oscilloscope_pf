@@ -828,16 +828,25 @@ class OscilloscopePlot(QWidget):
             background, foreground, border = "#EAF0F7", "#243448", "#CAD5E3"
         else:
             background, foreground, border = "#111C2B", "#E5EEF9", "#34475D"
-        self.timebase_strip.setStyleSheet(
-            f"QWidget#timebase_strip {{ background: {background}; "
-            f"border-top: 1px solid {border}; }} "
-            f"QLabel#timebase_readout {{ color: {foreground}; "
-            "font-family: Consolas, 'DejaVu Sans Mono', monospace; "
-            "font-size: 11px; font-weight: 700; }} "
-            f"QLabel#timebase_details {{ color: {foreground}; "
-            "font-family: Consolas, 'DejaVu Sans Mono', monospace; "
-            "font-size: 10px; }}"
-        )
+        self.timebase_strip.setStyleSheet(f"""
+            QWidget#timebase_strip {{
+                background-color: {background};
+                border-top: 1px solid {border};
+            }}
+            QLabel#timebase_readout {{
+                color: {foreground};
+                font-family: "Consolas";
+                font-size: 11px;
+                font-weight: 700;
+                background-color: transparent;
+            }}
+            QLabel#timebase_details {{
+                color: {foreground};
+                font-family: "Consolas";
+                font-size: 10px;
+                background-color: transparent;
+            }}
+        """)
 
     def _update_timebase_readout(self):
         """Siempre informa Time/div REAL y, si hay Zoom, Time/div visible."""
@@ -1220,6 +1229,27 @@ class OscilloscopePlot(QWidget):
             self.plot_widget.addItem(line, ignoreBounds=True)
             line.sigPositionChanged.connect(lambda *_args, i=index: self._cursor_moved(i))
             self.cursor_lines.append(line)
+        # TRACK_CROSSHAIR_V1
+        self.cursor_track_horizontal = []
+        self.cursor_track_levels = []
+        for color in colors:
+            level = pg.InfiniteLine(
+                pos=0.0, angle=0, movable=False,
+                pen=pg.mkPen(color, width=1.2, style=Qt.PenStyle.DashLine),
+            )
+            level.setZValue(24)
+            level.hide()
+            self.plot_widget.addItem(level, ignoreBounds=True)
+            self.cursor_track_horizontal.append(level)
+            value_label = pg.TextItem(
+                color=color, anchor=(0, 1),
+                fill=pg.mkBrush(21, 26, 34, 235),
+                border=pg.mkPen(color, width=0.6),
+            )
+            value_label.setZValue(30)
+            value_label.hide()
+            self.plot_widget.addItem(value_label, ignoreBounds=True)
+            self.cursor_track_levels.append(value_label)
         self.cursor_points = []
         for color in colors:
             point = pg.ScatterPlotItem(size=12, brush=pg.mkBrush(color),
@@ -1372,6 +1402,20 @@ class OscilloscopePlot(QWidget):
                     point.setData([v],[yd])
                 else:
                     point.setData([],[])
+                # TRACK_CROSSHAIR_V1: yd is in display divisions; sample is physical.
+                level = self.cursor_track_horizontal[i]
+                level_label = self.cursor_track_levels[i]
+                valid_track = (
+                    mode == 'Track' and yd is not None
+                    and np.isfinite(yd) and ymin <= yd <= ymax
+                )
+                level.setVisible(valid_track)
+                level_label.setVisible(valid_track and self.cursor_labels_visible)
+                if valid_track:
+                    level.setValue(yd)
+                    level_label.setText(f'C{i+1}: {fmt(sample, unit)}')
+                    level_label.setAnchor((0, 0 if yd > ymax - .65 else 1))
+                    level_label.setPos(xmin + .012*(xmax-xmin), yd)
                 if voltage:
                     sample = (v-self.math_position)*self.math_scale if source==3 else float(self._from_display(v,source))
                     card = f'{name}\n{fmt(sample,unit)}'

@@ -173,7 +173,6 @@ class MainWindow(QMainWindow):
         self.status_timer.timeout.connect(self._update_status)
         self.status_timer.start()
         self._update_status()
-        QTimer.singleShot(0, lambda: self._open_oscilloscope(initial_source=AcquisitionManager.SIMULATOR))
         
     
     def _transition_to(self, page):

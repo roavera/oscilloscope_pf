@@ -155,12 +155,8 @@ class AcquisitionSourceDialog(QDialog):
             QLabel#sourceDialogFieldLabel {{ color: {text}; font-weight: 600;
                                               background: transparent; }}
             QLabel#sourceDialogHint {{ color: {soft}; background: transparent; }}
-            QGroupBox#sourceChannelGroup {{ background-color: {panel};
-                color: {text}; border: 1px solid {panel_border};
-                border-radius: 7px; margin-top: 13px; padding: 10px 8px 8px 8px;
-                font-weight: 600; }}
-            QGroupBox#sourceChannelGroup::title {{ color: {title};
-                subcontrol-origin: margin; left: 10px; padding: 0px 5px; }}
+            QGroupBox#sourceChannelGroup {{ background: transparent;
+                border: none; margin: 0px; padding: 0px; }}
             QPushButton#sourceStartButton {{ color: #FFFFFF; background-color: {button_bg};
                 border: 1px solid {button_border}; border-radius: 7px;
                 padding: 8px 13px; font-weight: 600; min-height: 26px; }}
@@ -289,6 +285,11 @@ class AcquisitionSourceDialog(QDialog):
         self.sim_ch2 = SimulatorControls(channel="CH2")
         self.sim_ch2.set_waveform("square")
         self.sim_ch2.frequency.setValue(500.0)
+        for panel in (self.sim_ch1, self.sim_ch2):
+            panel.setTitle("")
+            panel.setProperty("scopeTabContent", True)
+            panel.layout().setContentsMargins(12, 12, 12, 12)
+            panel.layout().setSpacing(8)
         self.sim_tabs.addTab(self.sim_ch1, "CH1")
         self.sim_tabs.addTab(self.sim_ch2, "CH2")
         layout.addWidget(self.sim_tabs)
@@ -328,6 +329,11 @@ class AcquisitionSourceDialog(QDialog):
         self.physical_tabs = QTabWidget()
         self.physical_ch1 = PhysicalGeneratorChannelForm(1)
         self.physical_ch2 = PhysicalGeneratorChannelForm(2)
+        for panel in (self.physical_ch1, self.physical_ch2):
+            panel.setTitle("")
+            panel.setProperty("scopeTabContent", True)
+            panel.layout().setContentsMargins(12, 12, 12, 12)
+            panel.layout().setSpacing(8)
         self.physical_tabs.addTab(self.physical_ch1, "Salida L")
         self.physical_tabs.addTab(self.physical_ch2, "Salida R")
         self.physical_tabs.setEnabled(False)
