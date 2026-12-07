@@ -367,7 +367,7 @@ class MainWindow(QMainWindow):
 
     def _create_appearance_menu(self):
         self.configuration_menu = self.menuBar().addMenu("Configuración")
-        self.audio_calibration_action = QAction("Calibración con generador", self)
+        self.audio_calibration_action = QAction("Calibración vertical…", self)
         self.audio_calibration_action.triggered.connect(self._calibrate_audio_generator)
         self.configuration_menu.addAction(self.audio_calibration_action)
         self.configuration_menu.aboutToShow.connect(self._update_audio_calibration_action)
@@ -769,7 +769,66 @@ class MainWindow(QMainWindow):
             port = manager.usb_port or "automático"
             channels = "CH1/CH2" if manager.channels == 2 else "CH1"
             text += f" | Puerto configurado: {port} | {channels} · amplitud sin calibrar"
-        self.statusBar().showMessage(text)
+        status_bar = self.statusBar()
+        if not hasattr(self, "_calibration_state_label"):
+            self._calibration_state_label = QLabel("")
+            self._calibration_state_label.setObjectName("calibrationStateLabel")
+            self._calibration_state_label.setMinimumWidth(220)
+            self._calibration_state_label.setStyleSheet(
+                "padding: 2px 8px; border-radius: 6px; font-weight: 600;"
+            )
+            status_bar.addPermanentWidget(self._calibration_state_label)
+
+        calibration = self.oscilloscope.voltage_calibration
+        cal_text = ""
+        cal_style = ""
+        if source == manager.SIMULATOR:
+            cal_text = "Escala virtual automática"
+            cal_style = (
+                "background-color: #143247; color: #8DEBFF;"
+                "border: 1px solid #2AA9C4; padding: 2px 8px; border-radius: 6px;"
+            )
+        elif source == manager.BLACKPILL_USB:
+            if calibration.has_volts(source):
+                cal_text = "Blackpill calibrada"
+                cal_style = (
+                    "background-color: #163B2B; color: #9EF1B5;"
+                    "border: 1px solid #2A9C58; padding: 2px 8px; border-radius: 6px;"
+                )
+            else:
+                cal_text = "Blackpill sin calibrar"
+                cal_style = (
+                    "background-color: #4A3411; color: #FFD58A;"
+                    "border: 1px solid #B9862A; padding: 2px 8px; border-radius: 6px;"
+                )
+        else:
+            device = manager.device
+            kind = device[0] if isinstance(device, (tuple, list)) else "input"
+            if kind == "loopback":
+                cal_text = "Loopback · unidades digitales"
+                cal_style = (
+                    "background-color: #23324A; color: #C7D6EB;"
+                    "border: 1px solid #58718F; padding: 2px 8px; border-radius: 6px;"
+                )
+            elif calibration.has_volts(source):
+                cal_text = "Entrada calibrada"
+                cal_style = (
+                    "background-color: #163B2B; color: #9EF1B5;"
+                    "border: 1px solid #2A9C58; padding: 2px 8px; border-radius: 6px;"
+                )
+            else:
+                cal_text = "Entrada sin calibrar"
+                cal_style = (
+                    "background-color: #4A3411; color: #FFD58A;"
+                    "border: 1px solid #B9862A; padding: 2px 8px; border-radius: 6px;"
+                )
+
+        self._calibration_state_label.setText(cal_text)
+        self._calibration_state_label.setStyleSheet(cal_style)
+        if cal_text:
+            text += f" | {cal_text}"
+
+        status_bar.showMessage(text)
         self._refresh_generator_status()
 
     def closeEvent(self, event):

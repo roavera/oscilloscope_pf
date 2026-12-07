@@ -216,9 +216,8 @@ class AcquisitionSourceDialog(QDialog):
         self._pending_audio_profile = None
         self.audio_cal_note = self._note('Calibración: disponible después de iniciar la adquisición.')
         layout.addWidget(self.audio_cal_note)
-        self.audio_profile_button = QPushButton('Recuperar perfil de calibración')
-        self.audio_profile_button.clicked.connect(self._choose_audio_profile)
-        layout.addWidget(self.audio_profile_button)
+        # CALIBRACION_VERTICAL_SELECTOR_V2
+        # Los perfiles se gestionan desde Configuración → Calibración vertical.
         self.audio_device.currentIndexChanged.connect(self._audio_calibration_visibility)
         self.audio_device.currentIndexChanged.connect(self._audio_rate_refresh)
         self.refresh_audio_devices(current_device)
@@ -240,19 +239,10 @@ class AcquisitionSourceDialog(QDialog):
     def _audio_calibration_visibility(self, *_):
         device = self.audio_device.currentData()
         physical = bool(device and device[0] == 'input')
-        self.audio_profile_button.setVisible(physical)
         self.audio_cal_note.setVisible(physical)
         self.audio_gain_setting.clear()
-        self.audio_cal_note.setText('Calibración: iniciá la adquisición y abrí Configuración → Calibración con generador.')
+        self.audio_cal_note.setText('Calibración: iniciá la adquisición y abrí Configuración → Calibración vertical. Allí podés calibrar o recuperar un perfil.')
 
-    def _choose_audio_profile(self):
-        from PySide6.QtWidgets import QInputDialog
-        setting, ok = QInputDialog.getText(self, 'Recuperar calibración',
-            'Identificación de la ganancia usada al calibrar. Dejá vacío para usar unidades digitales.',
-            text=self.audio_gain_setting.text())
-        if ok:
-            self.audio_gain_setting.setText(setting.strip())
-            self.audio_cal_note.setText('Se buscará el perfil correspondiente al iniciar.' if setting.strip() else 'Sin perfil seleccionado: unidades digitales.')
 
     @Slot()
     def refresh_audio_devices(self, selected=None):
