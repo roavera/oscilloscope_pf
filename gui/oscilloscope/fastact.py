@@ -100,6 +100,8 @@ class FastActMixin:
         self._last_display_buffer = None
         self._last_raw_display_buffer = None
         self._last_trigger_index = None
+        # CSV_SINGLE_FILTRADO_V1
+        self._remember_display_filter()
         self._render_acquisition(acquisition, trigger_sample)
         if raw_acquisition is not None:
             self._archive_raw(raw_acquisition, raw_trigger_sample)

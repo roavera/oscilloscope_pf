@@ -5,6 +5,8 @@ from PySide6.QtCore import QObject, Signal, Slot, QRunnable, QThreadPool, QSaveF
 from PySide6.QtWidgets import (QToolButton, QMenu, QFileDialog, QMessageBox, QSizePolicy,
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox, QComboBox, QPushButton)
 from exporting.capture_export import write_csv
+from exporting.processed_csv import snapshot_display, write_processed_csv
+# CSV_SINGLE_FILTRADO_V1
 
 
 class ExportSignals(QObject):
@@ -12,14 +14,18 @@ class ExportSignals(QObject):
 
 
 class CsvJob(QRunnable):
-    def __init__(self,path,snapshot,channels,include_math,math_config):
+    def __init__(self,path,snapshot,channels,include_math,math_config,processed=False):
         super().__init__()
         self.path,self.snapshot=path,snapshot
         self.channels,self.include_math,self.math_config=channels,include_math,math_config
         self.signals=ExportSignals()
+        self.processed=processed
     def run(self):
         try:
-            write_csv(self.path,self.snapshot,self.channels,self.include_math,self.math_config)
+            if self.processed:
+                write_processed_csv(self.path,self.snapshot,self.channels,self.include_math)
+            else:
+                write_csv(self.path,self.snapshot,self.channels,self.include_math,self.math_config)
         except Exception as exc:
             self.signals.finished.emit(str(exc))
         else:
@@ -55,14 +61,21 @@ class ExportControls(QToolButton):
         self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu=QMenu(self)
         self.png_action=menu.addAction('Guardar imagen — PNG')
+        self.processed_csv_action=menu.addAction('Exportar captura procesada — CSV')
         self.csv_action=menu.addAction('Exportar muestras originales — CSV')
         self.setMenu(menu)
         self.png_action.triggered.connect(self.export_png)
         self.csv_action.triggered.connect(self.export_csv)
+        self.processed_csv_action.triggered.connect(self.export_processed_csv)
         menu.aboutToShow.connect(self.refresh)
         self.refresh()
     def refresh(self):
         self.csv_action.setEnabled(bool(self.scope.capture_archive.visible) and not self.busy)
+        plot=self.scope.plot
+        available=(getattr(plot,'_raw_channels',None) is not None or
+                   getattr(plot,'_raw_envelope',None) is not None)
+        self.processed_csv_action.setEnabled(available and
+            bool(getattr(plot,'_capture_filter_metadata',None)) and not self.busy)
     def destination(self,suffix):
         default=Path(self.last_directory)/('osciloscopio_'+datetime.now().strftime('%Y%m%d_%H%M%S')+'.'+suffix)
         path,_=QFileDialog.getSaveFileName(self,'Guardar '+suffix.upper(),str(default),suffix.upper()+' (*.'+suffix+')')
@@ -157,6 +170,30 @@ class ExportControls(QToolButton):
         try:save_png(path,image)
         except Exception as exc:QMessageBox.warning(self,'No se pudo guardar',str(exc))
         else:self.setToolTip('Imagen guardada: '+path)
+
+    @Slot()
+    def export_processed_csv(self):
+        if self.busy:return
+        try:
+            snapshot=snapshot_display(self.scope.plot)
+        except ValueError as exc:
+            QMessageBox.warning(self,'Exportar CSV',str(exc))
+            return
+        selection=self._choose_export('csv')
+        if selection is None:return
+        selected,include_math,_theme=selection
+        channels=tuple(ch for ch in selected if ch is not None)
+        if include_math and not snapshot['math']:
+            QMessageBox.warning(self,'Exportar CSV','La captura no contiene datos MATH.')
+            return
+        path=self.destination('csv')
+        if not path:return
+        self.busy=True
+        self.refresh()
+        self.setToolTip('Guardando CSV procesado…')
+        self.job=CsvJob(path,snapshot,channels,include_math,None,processed=True)
+        self.job.signals.finished.connect(self.finished)
+        QThreadPool.globalInstance().start(self.job)
 
     @Slot()
     def export_csv(self):

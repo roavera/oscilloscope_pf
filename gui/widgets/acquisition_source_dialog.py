@@ -63,7 +63,6 @@ class AcquisitionSourceDialog(QDialog):
         self.setWindowTitle("Fuente de adquisición")
         self.setObjectName("AcquisitionSourceDialog")
         self.setMinimumWidth(620)
-        self.resize(650, 610)
         self.setModal(True)
         self._apply_dialog_theme(parent)
 
@@ -121,6 +120,30 @@ class AcquisitionSourceDialog(QDialog):
         self.source.currentIndexChanged.connect(self._update_page)
         self.channel_count.currentIndexChanged.connect(self._update_page)
         self._update_page()
+
+    # SOURCE_DIALOG_GEOMETRY_ONLY_V2
+    def exec(self):
+        """Ajustar tamaño inicial al layout real, sin cambiar su estructura."""
+        self.ensurePolished()
+        self.layout().activate()
+        required = self.minimumSizeHint().expandedTo(self.minimumSize())
+        preferred = self.sizeHint().expandedTo(required)
+        parent = self.parentWidget()
+        screen = parent.window().screen() if parent is not None else self.screen()
+        width = max(650, preferred.width())
+        height = preferred.height()
+        if screen is not None:
+            area = screen.availableGeometry()
+            # No imponer un tamaño inferior al mínimo que exige el layout.
+            width = max(required.width(), min(width, max(1, area.width() - 24)))
+            height = max(required.height(), min(height, max(1, area.height() - 52)))
+        self.resize(width, height)
+        if screen is not None:
+            # Qt usa coordenadas lógicas, incluyendo monitores con origen negativo.
+            x = area.left() + max(0, (area.width() - self.width() - 16) // 2)
+            y = area.top() + max(0, (area.height() - self.height() - 40) // 2)
+            self.move(x, y)
+        return super().exec()
 
     @staticmethod
     def _field_label(text):

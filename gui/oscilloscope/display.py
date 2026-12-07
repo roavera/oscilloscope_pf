@@ -2,6 +2,8 @@
 """Representación y recorte de capturas; estado mostrado en los controles."""
 
 from copy import deepcopy
+from dataclasses import asdict
+from datetime import datetime, timezone
 from time import monotonic
 import numpy as np
 from acquisition.modes.envelope import EnvelopeResult
@@ -11,7 +13,24 @@ from acquisition.modes.peak_detect import PeakDetectResult
 class DisplayMixin:
     """Colabora sobre el estado único inicializado por OscilloscopeWidget."""
 
+    # CSV_SINGLE_FILTRADO_V1
+    def _remember_display_filter(self):
+        # Registrar el estado que produjo la captura, no el del diálogo CSV.
+        self.plot._capture_filter_metadata = dict(
+            filter_config=asdict(self.filter_config),
+            acquisition_config=asdict(self.acquisition_processor.get_config()),
+            source=str(self.acquisition.source),
+            sample_rate_hz=float(self.sample_rate),
+            amplitude_unit='V' if self.plot.voltage_units else 'u.a.',
+            captured_at_utc=datetime.now(timezone.utc).isoformat(),
+        )
+
+    def _display_was_filtered(self):
+        meta = getattr(self.plot, '_capture_filter_metadata', None)
+        return bool(meta and meta['filter_config']['enabled'])
+
     def _render_processed(self, result, trigger_sample=None):
+        self._remember_display_filter()
         if isinstance(result, EnvelopeResult):
             if isinstance(result, PeakDetectResult):
                 self._capture_measurements(self._last_peak_capture)
@@ -90,6 +109,11 @@ class DisplayMixin:
             self._redraw_math()
             return
 
+        # Una captura filtrada congelada no se sustituye por RAW ni se
+        # vuelve a filtrar con parámetros nuevos. Zoom/delay actúan en la vista.
+        if not self.running and self._display_was_filtered():
+            return
+
         # Hi-Res se recalcula con las muestras CRUDAS al variar Time/div;
         # el resultado reducido nunca vuelve a reducirse.
         if self.acquisition_processor.get_mode() == "high_resolution":
@@ -139,6 +163,8 @@ class DisplayMixin:
             return
 
         data = self._last_display_buffer
+        if self._display_was_filtered():
+            data = getattr(self, '_last_filtered_display_buffer', None)
 
         if data is None:
             return
