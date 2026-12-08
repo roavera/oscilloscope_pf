@@ -96,6 +96,8 @@ class InterfaceMixin:
         resets["ch2"].clicked.connect(lambda _checked=False: self.reset_vertical_controls(2))
         resets["math"].clicked.connect(self.reset_math_controls)
         self.controls.factory_reset_requested.connect(self.reset_factory_controls)
+        # AUTOSET_V1
+        self.controls.acquisition_controls.autoset_button.clicked.connect(self.auto_set)
         self.controls.autostore_toggled.connect(self.set_autostore_enabled)
         self.controls.erase_requested.connect(self.erase_autostore)
         math_controls = self.controls.math_controls

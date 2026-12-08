@@ -180,6 +180,55 @@ class ControlsMixin:
         self.controls.trigger_controls.set_holdoff(seconds)
         self.update_controls_state()
 
+    # AUTOSET_V1
+    def auto_set(self, _checked=False):
+        from PySide6.QtWidgets import QMessageBox
+        from gui.oscilloscope.autoset import plan_autoset
+        if self._closed:
+            return
+        if not self.running or self.acquisition_processor.get_mode() in ("roll", "fastact"):
+            QMessageBox.information(self, "AutoSet", "Usá RUN y un modo distinto de Roll o FastAct.")
+            return
+        with self._buffer_lock:
+            recent = self.buffer.get_data(min(self.buffer.valid_samples, int(self.sample_rate)))
+        if len(recent) < 32:
+            QMessageBox.information(self, "AutoSet", "No hay suficientes muestras.")
+            return
+        samples = self.voltage_calibration.apply(recent, self.acquisition.source)
+        panels = (self.controls.ch1_controls, self.controls.ch2_controls)
+        channels = [i for i in range(min(2, self.acquisition.channels))
+                    if panels[i].visible_checkbox.isChecked()]
+        nav = self.controls.horizontal_controls
+        scales = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5]
+        times = [float(nav.time_combo.itemData(i)) for i in range(nav.time_combo.count())
+                 if nav.time_combo.model().item(i).isEnabled()]
+        plans, source, timebase = plan_autoset(samples, self.sample_rate, channels,
+                                               scales, times, self.horizontal_divisions)
+        if not plans:
+            QMessageBox.information(self, "AutoSet", "No hay señal variable en los canales visibles.")
+            return
+        for ch, scale, pos, level, period in plans:
+            if ch == 0:
+                self.set_volts_per_division(scale)
+                self.set_vertical_position(pos)
+            else:
+                self.set_ch2_volts_per_division(scale)
+                self.set_ch2_position(pos)
+        self.set_horizontal_zoom(1.0)
+        self.set_horizontal_delay(0.0)
+        self.set_horizontal_reference("Center")
+        self.set_horizontal_position(0.0)
+        if timebase is not None:
+            self.set_time_per_division(timebase)
+        self.set_trigger_type("edge")
+        self.set_trigger_channel(source[0] + 1)
+        self.set_trigger_slope("Rising")
+        self.set_trigger_holdoff(0.0)
+        self.set_trigger_level(source[3])
+        self.set_trigger_mode("Auto")
+        if timebase is None:
+            QMessageBox.information(self, "AutoSet", "Escalas verticales ajustadas; periodicidad no confiable. Se conserva la base de tiempos.")
+
     def auto_trigger_level(self):
         """Calcula Auto Level al hacer clic; no cambia las muestras ni Volt/div."""
         from PySide6.QtWidgets import QMessageBox

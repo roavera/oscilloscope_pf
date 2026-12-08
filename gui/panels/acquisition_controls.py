@@ -66,7 +66,11 @@ class AcquisitionControls(QGroupBox):
         self.erase_button = QPushButton("ERASE")
         self.erase_button.setToolTip("Borrar las capturas persistentes")
         self.erase_button.setProperty("role", "danger")
-        for button in (self.default_button, self.autostore_button, self.erase_button):
+        # AUTOSET_V1
+        self.autoset_button = QPushButton("AUTOSET")
+        self.autoset_button.setProperty("role", "accent")
+        self.autoset_button.setToolTip("Ajustar escalas y disparo según la señal")
+        for button in (self.default_button, self.autoset_button, self.autostore_button, self.erase_button):
             button.setMinimumHeight(23)
             persistence.addWidget(button, 1)
         layout.addLayout(persistence)
