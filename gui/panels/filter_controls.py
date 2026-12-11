@@ -12,7 +12,6 @@ from processing.filters import FilterConfig, design_filter
 class FilterControls(QGroupBox):
     configuration_changed = Signal(bool, str, str, float, float, str, int)
     _UI_VERSION = 'FILTER_PANEL_V5'
-    # FILTER_PANEL_INTERACTION_V5
 
     def __init__(self, parent=None):
         super().__init__('Filtros digitales', parent)

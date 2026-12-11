@@ -81,7 +81,6 @@ class OscilloscopeControls(QWidget):
         self.horizontal_controls = HorizontalControls()
         self.trigger_controls = TriggerControls()
 
-        # SINGLE_PERMANENTE_V1
         # Reutilizar el botón original: conserva señales, estilo y habilitación.
         def _layout_of_button(layout, button):
             for index in range(layout.count()):
@@ -270,7 +269,7 @@ class OscilloscopeControls(QWidget):
         self.navigation_buttons["controls"].setChecked(True)
         self.navigation_buttons["simulator"].setVisible(False)
         self.pages.setCurrentIndex(0)
-        # CONTROL_PAGES_SCROLL_V1: solo la página de controles es desplazable.
+        # Solo la página de controles es desplazable.
         # Navegación y RUN/STOP permanecen fijos; el display no queda recortado
         # cuando se expande Inspección temporal en un monitor de poca altura.
         self.pages_scroll = QScrollArea(self)

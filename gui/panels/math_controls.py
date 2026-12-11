@@ -1,7 +1,6 @@
 """Controles de una traza MATH con escala y posición independientes."""
 
 from PySide6.QtCore import Signal, QSignalBlocker, Qt
-# MATH_PANEL_COMPACT_V1
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QGroupBox,
     QLabel, QPushButton, QVBoxLayout, QHBoxLayout, QFrame,
@@ -117,7 +116,6 @@ class MathControls(QGroupBox):
             combo.currentIndexChanged.connect(self._emit_configuration)
         self._reload_operations()
         self._refresh_operation_ui()
-        # MATH_XY_V1
         self.setTitle("Matemática")
         self.visible_checkbox.setText("Mostrar traza MATH")
         self.formula_label.setWordWrap(True)

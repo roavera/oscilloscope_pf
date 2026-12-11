@@ -1,4 +1,3 @@
-# CONTROL_HORIZONTAL_COMPLETO_V1
 """Construcción del panel lateral y conexiones de señales de la interfaz."""
 
 from PySide6.QtCore import QSettings, QTimer, Qt
@@ -27,7 +26,6 @@ class InterfaceMixin:
         # QWidget común: todos los controles de la página quedan en pantalla.
         # Se conserva el nombre del atributo por compatibilidad.
         self.controls_scroll = QWidget(self.splitter)
-        # PANEL_HERRAMIENTAS_COMPLETO_V1
         # Una página de dos columnas no cabe en los ~400 px que podían quedar
         # guardados en QSettings: se recortaban Horizontal y CH2 a la derecha.
         # El mínimo se calcula a partir de las cuatro secciones, sin usar
@@ -55,7 +53,7 @@ class InterfaceMixin:
         self.splitter.setStretchFactor(0, 1)
         self.splitter.setStretchFactor(1, 0)
         layout.addWidget(self.splitter)
-        # CONTROL_PAGES_SCROLL_V1: permitir reducir altura sin esconder eje X ni Time/div.
+        # Permitir reducir altura sin esconder eje X ni Time/div.
         layout.setSizeConstraint(QLayout.SizeConstraint.SetDefaultConstraint)
 
         self._restoring_splitter = True
@@ -93,13 +91,12 @@ class InterfaceMixin:
         resets["ch2"].clicked.connect(lambda _checked=False: self.reset_vertical_controls(2))
         resets["math"].clicked.connect(self.reset_math_controls)
         self.controls.factory_reset_requested.connect(self.reset_factory_controls)
-        # AUTOSET_V1
         self.controls.acquisition_controls.autoset_button.clicked.connect(self.auto_set)
         self.controls.autostore_toggled.connect(self.set_autostore_enabled)
         self.controls.erase_requested.connect(self.erase_autostore)
         math_controls = self.controls.math_controls
         from gui.panels.xy_controls import install_xy
-        install_xy(self)  # MATH_XY_V1
+        install_xy(self)
         math_controls.configuration_changed.connect(self.set_math_configuration)
         math_controls.visibility_changed.connect(self.set_math_visible)
         math_controls.scale_changed.connect(lambda value: self.plot.set_math_settings(scale=value))

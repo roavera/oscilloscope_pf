@@ -450,7 +450,6 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Configuración de fábrica restaurada", 3000)
 
     def _create_acquisition_menu(self):
-        # OSCILLOSCOPE_MENU_LAYOUT_V2
         # Menú único: la configuración inicial y los controles de conexión.
         menu = self.menuBar().addMenu("Fuente de entrada")
         self.acquisition_setup_action = QAction("Seleccionar fuente y canales...", self)

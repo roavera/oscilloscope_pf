@@ -1,4 +1,3 @@
-# CONTROL_HORIZONTAL_COMPLETO_V1
 """Ciclo de vida de las fuentes, recepción estéreo y RUN/STOP/SINGLE."""
 
 import numpy as np

@@ -171,7 +171,6 @@ class SecretCode(QObject):
 
 def install(page):
     page._pong_secret=SecretCode(page)
-    # OSCILLOPONG_ACCESS_V2
     from PySide6.QtGui import QShortcut, QKeySequence
     shortcut = QShortcut(QKeySequence("Ctrl+Shift+P"), page)
     shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)

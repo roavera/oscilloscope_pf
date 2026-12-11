@@ -1,5 +1,4 @@
 """Exportar datos procesados antes de interpolación visual, sin refiltrar."""
-# CSV_SINGLE_FILTRADO_V1
 from copy import deepcopy
 import csv
 import json

@@ -71,7 +71,6 @@ class HorizontalMixin:
         if (self.running or self.acquisition_processor.get_mode() != "sampling"
                 or self.last_acquisition is None or self._last_display_buffer is None):
             return
-        # CSV_SINGLE_FILTRADO_V1
         if self._display_was_filtered():
             # Conservar la ventana ya procesada, incluido el origen temporal.
             # No leer el buffer RAW ni reemplazar las trazas o MATH.

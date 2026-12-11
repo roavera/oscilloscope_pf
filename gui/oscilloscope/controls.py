@@ -1,4 +1,3 @@
-# CONTROL_HORIZONTAL_COMPLETO_V1
 """Escalas, posiciones, fuente y configuración de disparo de ambos canales."""
 
 import numpy as np
@@ -55,7 +54,7 @@ class ControlsMixin:
         self.reset_vertical_controls(2)
         self.reset_math_controls()
         if hasattr(self, "xy_panel"):
-            self.xy_panel.activate(False)  # MATH_XY_V1
+            self.xy_panel.activate(False)
         self.controls.filter_controls.reset()
         self.filter_config = FilterConfig()
         self.plot.set_cursor_mode("Off")
@@ -188,7 +187,6 @@ class ControlsMixin:
         self.controls.trigger_controls.set_holdoff(seconds)
         self.update_controls_state()
 
-    # AUTOSET_V1
     def auto_set(self, _checked=False):
         from PySide6.QtWidgets import QMessageBox
         from gui.oscilloscope.autoset import plan_autoset

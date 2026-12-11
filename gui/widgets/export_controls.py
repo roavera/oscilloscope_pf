@@ -6,7 +6,6 @@ from PySide6.QtWidgets import (QToolButton, QMenu, QFileDialog, QMessageBox, QSi
     QDialog, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox, QComboBox, QPushButton)
 from exporting.capture_export import write_csv
 from exporting.processed_csv import snapshot_display, write_processed_csv
-# CSV_SINGLE_FILTRADO_V1
 
 
 class ExportSignals(QObject):
@@ -90,7 +89,6 @@ class ExportControls(QToolButton):
                 if answer != QMessageBox.StandardButton.Yes:return None
         self.last_directory=str(Path(path).parent)
         return path
-    # EXPORT_SELECTION_MATH_V1
     def _choose_export(self, kind):
         """Elegir señales, y tema para PNG, en el hilo de interfaz."""
         dialog = QDialog(self)

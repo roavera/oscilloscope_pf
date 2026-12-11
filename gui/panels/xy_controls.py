@@ -16,7 +16,6 @@ class XYPanel(QWidget):
         self.owner = owner
         self.scope = owner.plot
         self.math_panel = owner.controls.math_controls
-        # XY_FIXED_SCALE_V2
         self.xy_active = False
         self.last_pairs = None
         self.last_meta = None

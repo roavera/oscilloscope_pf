@@ -68,7 +68,6 @@ class MeasurementControls(QWidget):
         self.cards_layout.setContentsMargins(0, 0, 4, 0)
         self.cards_layout.setSpacing(7)
         self.scroll.setWidget(self.content)
-        # CONTENEDORES_TEMA_FIX_V1
         self.scroll.viewport().setObjectName("measurementViewport")
         self.content.setObjectName("measurementContent")
         self.content.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)

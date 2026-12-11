@@ -1,4 +1,3 @@
-# CONTROL_HORIZONTAL_COMPLETO_V1
 """Selección de capturas, modos de adquisición y archivo de muestras originales."""
 
 from time import monotonic

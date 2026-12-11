@@ -1,4 +1,3 @@
-# CONTROL_HORIZONTAL_COMPLETO_V1
 """Representación y recorte de capturas; estado mostrado en los controles."""
 
 from copy import deepcopy
@@ -13,7 +12,6 @@ from acquisition.modes.peak_detect import PeakDetectResult
 class DisplayMixin:
     """Colabora sobre el estado único inicializado por OscilloscopeWidget."""
 
-    # CSV_SINGLE_FILTRADO_V1
     def _remember_display_filter(self):
         # Registrar el estado que produjo la captura, no el del diálogo CSV.
         self.plot._capture_filter_metadata = dict(

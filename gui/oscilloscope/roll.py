@@ -28,7 +28,6 @@ class RollMixin:
         self._roll_history.append(calibrated_samples)
         self.trigger_found = False
         self._auto_free_running = False
-        # CSV_SINGLE_FILTRADO_V1
         self._remember_display_filter()
         self._redraw_roll()
         # SINGLE en Roll significa congelar una actualización, sin trigger.

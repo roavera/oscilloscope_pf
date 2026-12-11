@@ -1,5 +1,3 @@
-# CONTROL_HORIZONTAL_UI_INLINE_V2
-# CONTROL_HORIZONTAL_COMPLETO_V1
 """Panel horizontal compacto para el diseño de osciloscopio estilo LeCroy."""
 
 from math import isfinite

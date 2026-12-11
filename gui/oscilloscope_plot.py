@@ -1,4 +1,3 @@
-# CONTROL_HORIZONTAL_COMPLETO_V1
 """Visualización de señales y ajuste gráfico del nivel de trigger."""
 
 import numpy as np
@@ -291,7 +290,6 @@ class OscilloscopePlot(QWidget):
         self.plot_widget.update()
 
         self.grid.set_theme(theme_name)
-        # SCOPE_DAY_V4_PLOT
         self.channel_legend.setColor('#a8b5c8' if theme_name == 'dark' else '#40576D')
         self.measurement_overlay.setColor('#f4d35e' if theme_name == 'dark' else '#856300')
         for i, line in enumerate(self.cursor_lines):
@@ -329,7 +327,7 @@ class OscilloscopePlot(QWidget):
         self.plot_widget = pg.PlotWidget()
         layout.addWidget(self.plot_widget, 1)
 
-        # TIMEBASE_READOUT_V1: Time/div siempre visible a la derecha.
+        # Time/div siempre visible a la derecha.
         self.timebase_strip = QWidget(self)
         self.timebase_strip.setObjectName("timebase_strip")
         strip_layout = QHBoxLayout(self.timebase_strip)
@@ -1207,7 +1205,6 @@ class OscilloscopePlot(QWidget):
             self.plot_widget.addItem(line, ignoreBounds=True)
             line.sigPositionChanged.connect(lambda *_args, i=index: self._cursor_moved(i))
             self.cursor_lines.append(line)
-        # TRACK_CROSSHAIR_V1
         self.cursor_track_horizontal = []
         self.cursor_track_levels = []
         for color in colors:
@@ -1272,7 +1269,6 @@ class OscilloscopePlot(QWidget):
             self._cursor_initialized = False
         self._refresh_cursors()
 
-    # CURSORES_COMPACTOS_V1
     def set_cursor_second_channel(self, channel):
         self._cursor_second_channel = int(channel)
         self._refresh_cursors()
@@ -1380,7 +1376,7 @@ class OscilloscopePlot(QWidget):
                     point.setData([v],[yd])
                 else:
                     point.setData([],[])
-                # TRACK_CROSSHAIR_V1: yd is in display divisions; sample is physical.
+                # Yd está en divisiones y sample en unidades de la señal.
                 level = self.cursor_track_horizontal[i]
                 level_label = self.cursor_track_levels[i]
                 valid_track = (

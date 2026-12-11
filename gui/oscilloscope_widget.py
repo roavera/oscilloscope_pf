@@ -1,4 +1,3 @@
-# CONTROL_HORIZONTAL_COMPLETO_V1
 """Punto de entrada público del osciloscopio de dos canales."""
 
 from threading import Lock

@@ -61,7 +61,6 @@ class MathTraceMixin:
 
     def _apply_math_scale(self, result=None):
         """Auto basado en las fuentes cuando la operación lo permite."""
-        # MATH_AUTO_SCALE_RESTANTES_V1
         panel = self.controls.math_controls
         if not panel.auto_scale:
             return

@@ -118,7 +118,6 @@ class AcquisitionSourceDialog(QDialog):
         self.channel_count.currentIndexChanged.connect(self._update_page)
         self._update_page()
 
-    # SOURCE_DIALOG_GEOMETRY_ONLY_V2
     def exec(self):
         """Ajustar tamaño inicial al layout real, sin cambiar su estructura."""
         self.ensurePolished()
@@ -211,7 +210,7 @@ class AcquisitionSourceDialog(QDialog):
         self.audio_gain_setting = QLineEdit()
         self.audio_gain_setting.hide()
         self._pending_audio_profile = None
-        self.audio_cal_note = self._note('Calibración: disponible después de iniciar la adquisición.')
+        self.audio_cal_note = self._note('Calibración: iniciá la adquisición y abrí Configuración → Calibración vertical. Allí podés calibrar o recuperar un perfil.')
         layout.addWidget(self.audio_cal_note)
         # Los perfiles se gestionan desde Configuración → Calibración vertical.
         self.audio_device.currentIndexChanged.connect(self._audio_calibration_visibility)
@@ -237,7 +236,6 @@ class AcquisitionSourceDialog(QDialog):
         physical = bool(device and device[0] == 'input')
         self.audio_cal_note.setVisible(physical)
         self.audio_gain_setting.clear()
-        self.audio_cal_note.setText('Calibración: iniciá la adquisición y abrí Configuración → Calibración vertical. Allí podés calibrar o recuperar un perfil.')
 
     @Slot()
     def refresh_audio_devices(self, selected=None):
