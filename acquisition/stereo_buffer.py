@@ -3,6 +3,38 @@ import numpy as np
 
 
 class StereoBuffer:
+    MIN_HISTORY_SECONDS = 1.0
+    EXTRA_HISTORY_SECONDS = 1.0
+
+    @classmethod
+    def capacity_for_rate(cls, sample_rate, time_per_division=0.001, divisions=12):
+        from math import ceil, isfinite
+        rate = float(sample_rate)
+        if not isfinite(rate) or rate <= 0:
+            raise ValueError("Frecuencia de muestreo inválida")
+        time_per_division = float(time_per_division)
+        if not isfinite(time_per_division) or time_per_division <= 0:
+            raise ValueError("Base de tiempo inválida")
+        history = max(cls.MIN_HISTORY_SECONDS,
+                      time_per_division * divisions + cls.EXTRA_HISTORY_SECONDS)
+        return max(1, ceil(rate * history))
+
+    def resize(self, new_size):
+        """Conserva el historial reciente y el contador absoluto; usar bajo lock externo."""
+        new_size = int(new_size)
+        if new_size <= 0:
+            raise ValueError("Capacidad inválida")
+        if new_size == self.size:
+            return
+        history = self.get_data(min(self.valid_samples, new_size))
+        replacement = np.zeros((new_size, 2), dtype=np.float32)
+        n = len(history)
+        replacement[:n] = history
+        self.buffer = replacement
+        self.size = new_size
+        self.valid_samples = n
+        self.write_index = n % new_size
+
     def __init__(self, size):
         self.size = int(size)
         if self.size < 1:

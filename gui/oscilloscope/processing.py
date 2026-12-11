@@ -130,7 +130,12 @@ class ProcessingMixin:
             self.set_time_per_division(0.5)  # 6 segundos por pantalla
         elif previous == "roll" and mode != "roll":
             previous_time = getattr(self, "_pre_roll_time_per_division", 0.001)
-            self.set_time_per_division(min(previous_time, 0.05))
+            self.set_time_per_division(previous_time)  # El controlador aplica el límite del modo.
+        elif mode not in ("sampling", "roll") and self.time_per_division > 0.05:
+            self.set_time_per_division(0.05)
+        # Sincronizar profundidad incluso si la escala no cambió (p. ej. al entrar a Roll).
+        if mode != previous:
+            self.set_time_per_division(self.time_per_division)
         self.controls.set_acquisition_mode(mode)
         self.update_controls_state()
 

@@ -243,7 +243,11 @@ class AcquisitionMixin:
             raise ValueError("Frecuencia de muestreo inválida")
         with self._buffer_lock:
             self.sample_rate = rate
-            self.buffer = StereoBuffer(max(1, int(np.ceil(rate))))
+            mode = self.acquisition_processor.get_mode()
+            capacity = (int(np.ceil(rate)) if mode == "roll" else
+                        StereoBuffer.capacity_for_rate(rate, self.time_per_division,
+                                                       self.horizontal_divisions))
+            self.buffer = StereoBuffer(capacity)
         # Los anchos se expresan en microsegundos; actualizar Fs al cambiar fuente.
         if hasattr(self.trigger, "set_sample_rate"):
             self.trigger.set_sample_rate(rate)

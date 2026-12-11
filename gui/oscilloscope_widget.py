@@ -134,7 +134,7 @@ class OscilloscopeWidget(
 
         # COMPONENTES
 
-        self.buffer = StereoBuffer(self.sample_rate)  # Muestras PCM24 normalizadas
+        self.buffer = StereoBuffer(StereoBuffer.capacity_for_rate(self.sample_rate))  # Muestras PCM24 normalizadas
         self.voltage_calibration = VoltageCalibration()
         self._last_raw_display_buffer = None
         self._roll_history = None

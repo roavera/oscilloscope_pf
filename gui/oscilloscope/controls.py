@@ -71,10 +71,25 @@ class ControlsMixin:
 
         if not np.isfinite(value) or value <= 0:
             return
-        if self.acquisition_processor.get_mode() != "roll":
-            value = min(value, 0.05)  # Historial no-Roll limitado a < 1 s.
+        mode = self.acquisition_processor.get_mode()
+        if mode == "sampling":
+            value = min(value, 5.0)  # Ventana máxima: 60 s.
+        elif mode != "roll":
+            value = min(value, 0.05)  # Mantener límites originales de otros modos.
 
-        if value != self.time_per_division:
+        # Roll conserva su historial reducido independiente.
+        from acquisition.stereo_buffer import StereoBuffer
+        capacity = (int(np.ceil(self.sample_rate)) if mode == "roll" else
+                    StereoBuffer.capacity_for_rate(self.sample_rate, value,
+                                                   self.horizontal_divisions))
+        with self._buffer_lock:
+            resized = self.buffer.size != capacity
+            if resized:
+                self.buffer.resize(capacity)
+        if resized:
+            # El cache filtrado usa la misma capacidad que el RAW.
+            self._reset_continuous_filter()
+        if value != self.time_per_division or resized:
             self._reset_processing()
             if self.acquisition_processor.get_mode() == "fastact":
                 # Cambia el ancho de captura; la traza vieja deja de ser válida.
