@@ -1,9 +1,4 @@
-"""Historial Roll: reducción temporal continua de pares CH1/CH2.
-
-Cada bin contiene la media de un intervalo temporal. Se conservan también
-los instantes centrales de los bins, para anclar el extremo derecho al dato
-más reciente sin depender del disparo. Los bins se almacenan en un anillo.
-"""
+"""Historial Roll: reducción temporal continua de pares CH1/CH2."""
 from math import ceil, isfinite
 import numpy as np
 

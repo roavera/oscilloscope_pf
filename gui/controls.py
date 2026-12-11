@@ -22,32 +22,24 @@ from gui.widgets.section_reset_button import SectionResetButton
 class OscilloscopeControls(QWidget):
     """Contenedor de los paneles de control del osciloscopio."""
 
-    # ============================================================
     # SEÑALES HORIZONTALES
-    # ============================================================
 
     time_per_division_changed = Signal(float)
     horizontal_position_changed = Signal(float)
 
-    # ============================================================
     # SEÑALES VERTICALES
-    # ============================================================
 
     volts_per_division_changed = Signal(float)
     vertical_position_changed = Signal(float)
 
-    # ============================================================
     # SEÑALES DE TRIGGER
-    # ============================================================
 
     trigger_level_changed = Signal(float)
     trigger_slope_changed = Signal(str)
     trigger_mode_changed = Signal(str)
     single_clicked = Signal()
 
-    # ============================================================
     # SEÑALES DE ADQUISICIÓN
-    # ============================================================
 
     run_clicked = Signal()
     stop_clicked = Signal()
@@ -58,9 +50,7 @@ class OscilloscopeControls(QWidget):
     acquisition_mode_changed = Signal(str)
     interpolation_changed = Signal(str)
 
-    # ============================================================
     # SEÑALES DEL SIMULADOR
-    # ============================================================
 
     simulator_settings_changed = Signal(dict)
 
@@ -77,9 +67,7 @@ class OscilloscopeControls(QWidget):
         self.create_interface()
         self.connect_signals()
 
-    # ============================================================
     # INTERFAZ TIPO OSCILOSCOPIO FÍSICO
-    # ============================================================
 
     def create_interface(self):
         """Adquisición fija y controles organizados en dos columnas."""
@@ -328,9 +316,7 @@ class OscilloscopeControls(QWidget):
         self.pages.updateGeometry()
         self.updateGeometry()
 
-    # ============================================================
     # VISIBILIDAD DEL SIMULADOR
-    # ============================================================
 
     def set_simulator_visible(self, visible):
         """Habilita la pestaña del simulador sin destruir sus controles."""
@@ -340,15 +326,11 @@ class OscilloscopeControls(QWidget):
             self.navigation_buttons["controls"].setChecked(True)
             self.pages.setCurrentIndex(0)
 
-    # ============================================================
     # CONEXIONES DE SEÑALES
-    # ============================================================
 
     def connect_signals(self):
 
-        # --------------------------------------------------------
         # SIMULADOR
-        # --------------------------------------------------------
 
         self.simulator_controls.settings_changed.connect(
             self.simulator_settings_changed.emit
@@ -363,9 +345,7 @@ class OscilloscopeControls(QWidget):
             self.erase_requested.emit
         )
 
-        # --------------------------------------------------------
         # CONTROL VERTICAL
-        # --------------------------------------------------------
 
         self.ch1_controls.volts_per_division_changed.connect(
             self.volts_per_division_changed.emit
@@ -375,9 +355,7 @@ class OscilloscopeControls(QWidget):
             self.vertical_position_changed.emit
         )
 
-        # --------------------------------------------------------
         # CONTROL HORIZONTAL
-        # --------------------------------------------------------
 
         self.horizontal_controls.time_per_division_changed.connect(
             self.time_per_division_changed.emit
@@ -387,9 +365,7 @@ class OscilloscopeControls(QWidget):
             self.horizontal_position_changed.emit
         )
 
-        # --------------------------------------------------------
         # TRIGGER
-        # --------------------------------------------------------
 
         self.trigger_controls.level_changed.connect(
             self.trigger_level_changed.emit
@@ -408,9 +384,7 @@ class OscilloscopeControls(QWidget):
             self.single_clicked.emit
         )
 
-        # --------------------------------------------------------
         # RUN / STOP
-        # --------------------------------------------------------
 
         self.acquisition_controls.run_clicked.connect(
             self.run_clicked.emit
@@ -420,25 +394,19 @@ class OscilloscopeControls(QWidget):
             self.stop_clicked.emit
         )
 
-        # --------------------------------------------------------
         # MODOS DE ADQUISICIÓN
-        # --------------------------------------------------------
 
         self.acquisition_controls.mode_changed.connect(
             self.acquisition_mode_changed.emit
         )
 
-        # --------------------------------------------------------
         # INTERPOLACIÓN
-        # --------------------------------------------------------
 
         self.acquisition_controls.interpolation_changed.connect(
             self.interpolation_changed.emit
         )
 
-    # ============================================================
     # CONFIGURACIÓN HORIZONTAL
-    # ============================================================
 
     def set_time_per_division(self, value):
         self.horizontal_controls.set_time_per_division(
@@ -450,9 +418,7 @@ class OscilloscopeControls(QWidget):
             divisions
         )
 
-    # ============================================================
     # CONFIGURACIÓN VERTICAL
-    # ============================================================
 
     def set_volts_per_division(self, value):
         self.ch1_controls.set_volts_per_division(
@@ -464,9 +430,7 @@ class OscilloscopeControls(QWidget):
             divisions
         )
 
-    # ============================================================
     # CONFIGURACIÓN TRIGGER
-    # ============================================================
 
     def set_trigger_level(self, value):
         self.trigger_controls.set_level(
@@ -489,9 +453,7 @@ class OscilloscopeControls(QWidget):
             maximum,
         )
 
-    # ============================================================
     # CONFIGURACIÓN ADQUISICIÓN
-    # ============================================================
 
     def set_acquisition_mode(self, mode):
         self.acquisition_controls.set_mode(
@@ -515,9 +477,7 @@ class OscilloscopeControls(QWidget):
             enabled,
         )
 
-    # ============================================================
     # SINCRONIZACIÓN DE CONFIGURACIÓN
-    # ============================================================
 
     def sync_settings(self, settings):
         """Sincroniza los controles con el estado del osciloscopio."""
@@ -550,9 +510,7 @@ class OscilloscopeControls(QWidget):
             settings.trigger_mode
         )
 
-    # ============================================================
     # ESTADO DE ADQUISICIÓN
-    # ============================================================
 
     def show_state(self, running, status, error=None):
         """Actualiza el estado y los botones RUN/STOP."""
@@ -576,9 +534,7 @@ class OscilloscopeControls(QWidget):
             bool(enabled)
         )
 
-    # ============================================================
     # ACCESO A BOTONES
-    # ============================================================
 
     @property
     def run_button(self):
@@ -591,4 +547,3 @@ class OscilloscopeControls(QWidget):
     @property
     def single_button(self):
         return self.trigger_controls.single_button
-

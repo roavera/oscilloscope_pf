@@ -1,8 +1,4 @@
-"""Ventana de control del generador Blackpill.
-
-No abre el puerto serie: emite objetos Command para que la ventana principal
-los entregue al proceso/hilo que ya posee la conexión USB CDC.
-"""
+"""Ventana de control del generador Blackpill."""
 from __future__ import annotations
 
 from PySide6.QtCore import Signal

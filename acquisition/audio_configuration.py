@@ -1,4 +1,4 @@
-"""Configuración de audio; independiente de Blackpill y simulador."""
+"""Selecciona el dispositivo, la frecuencia y el perfil de audio."""
 import math
 import re
 import struct

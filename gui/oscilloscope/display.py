@@ -59,7 +59,6 @@ class DisplayMixin:
         self.capture_archive.publish()
         self.export_controls.refresh()
 
-
     def _render_acquisition(self, samples, trigger_sample=None):
         """Representa muestras sin ejecutar ni acumular el algoritmo."""
         self.last_envelope = None
@@ -79,7 +78,6 @@ class DisplayMixin:
             self.sample_rate / factor,
             trigger_sample=reference,
         )
-
 
     def _latest_raw_recut(self):
         """Mismo recorte temporal, pero de muestras RAW normalizadas."""
@@ -220,7 +218,6 @@ class DisplayMixin:
             self._recut_sampling_math(
                 acquisition, raw_acquisition=self._latest_raw_recut()
             )
-
 
     def update_controls_state(self):
         self.controls.filter_controls.sync_context(self.sample_rate, self.filter_config)

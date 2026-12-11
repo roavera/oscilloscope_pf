@@ -127,17 +127,14 @@ class MathTraceMixin:
         self.set_math_configuration("add", 1, 2)
         self.set_math_visible(False)
 
-
     def set_math_visible(self, visible):
         self.plot.set_math_settings(visible=visible)
         self._update_math_status()
         self.update_controls_state()
 
-
     def set_math_configuration(self, operation, source_a, source_b):
-        source_label = self.voltage_calibration.status(self.acquisition.source)
         calibrated = self.voltage_calibration.has_volts(self.acquisition.source)
-        self.controls.math_controls.set_units(source_label, calibrated, operation)
+        self.controls.math_controls.set_units(calibrated, operation)
         result = self.math_processor.configure_math(
             operation=operation, source_a=source_a, source_b=source_b,
         )
@@ -170,7 +167,6 @@ class MathTraceMixin:
         else:
             self._render_math(result, self._last_math_reference)
 
-
     def _update_math_status(self):
         if self._math_error:
             status = f"MATH: {self._math_error}"
@@ -181,7 +177,6 @@ class MathTraceMixin:
         else:
             status = "MATH: " + ("captura congelada" if not self.running else "actualizando")
         self.controls.math_controls.status_label.setText(status)
-
 
     def _render_math(self, result, trigger_sample=None):
         self._last_math_reference = trigger_sample
@@ -205,10 +200,8 @@ class MathTraceMixin:
             self.plot.set_math_signal(self.last_math, display_rate, display_reference)
         self._update_math_status()
 
-
     def _redraw_math(self):
         self._render_math(self.last_math, self._last_math_reference)
-
 
     def _recut_sampling_math(self, acquisition, trigger_sample=None, *, raw_acquisition=None):
         # El histórico CSV guarda las muestras normalizadas originales.

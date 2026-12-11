@@ -1,41 +1,4 @@
-
-"""
-===============================================================================
-SIMULADOR DE BLACKPILL - OSCILLOSCOPE_PF
-===============================================================================
-
-Simula la comunicación USB CDC con la Blackpill sin utilizar hardware físico.
-
-Protocolo:
-    AA 55 | tipo u8 | secuencia u8 | cantidad u16 LE | payload
-
-Tipos de trama:
-    0x01 -> Audio estéreo L/R
-    0x02 -> Texto
-    0x03 -> Audio mono L (CH1)
-    0x04 -> Audio mono R (CH2)
-
-Comandos:
-    STREAM:1 -> transmitir ambos canales
-    STREAM:L -> transmitir CH1
-    STREAM:R -> transmitir CH2
-    STREAM:0 -> detener transmisión
-    PING     -> responder PONG
-
-Características:
-    - Frecuencia de muestreo nominal:
-    - Audio PCM24 little-endian.
-    - Bloques de 256 muestras por canal.
-    - Generación de señales senoidales, cuadradas, triangulares y chirp.
-    - Configuración de frecuencia y amplitud.
-    - Simulación de ruido y loopback.
-    - Secuencia de tramas módulo 256.
-    - Buffer de transmisión y pérdidas por saturación.
-    - Fragmentación de datos USB.
-    - Transporte compatible con DeviceSession.
-
-===============================================================================
-"""
+"""Simula los comandos y las tramas de audio de la Blackpill."""
 
 from __future__ import annotations
 
@@ -58,9 +21,7 @@ from .protocol import (
 from .transport import RX_BUFFER_BYTES, Transport
 
 
-# =============================================================================
 # CONSTANTES
-# =============================================================================
 
 DEFAULT_FS = FIRMWARE_FS
 
@@ -75,9 +36,7 @@ _FLOAT_PREFIX = re.compile(
 )
 
 
-# =============================================================================
 # FUNCIONES AUXILIARES
-# =============================================================================
 
 def _atof(text):
     """
@@ -95,9 +54,7 @@ def _atof(text):
     return float(match.group(0))
 
 
-# =============================================================================
 # BLACKPILL SIMULADA
-# =============================================================================
 
 class FakeBlackPill:
     """
@@ -122,9 +79,7 @@ class FakeBlackPill:
         seed=1,
     ):
 
-        # ---------------------------------------------------------------------
         # Configuración de adquisición
-        # ---------------------------------------------------------------------
 
         self.fs = float(fs)
 
@@ -143,9 +98,7 @@ class FakeBlackPill:
         self.input_enabled = [True, True]
         self._rng = np.random.default_rng(seed)
 
-        # ---------------------------------------------------------------------
         # Generadores de señales
-        # ---------------------------------------------------------------------
 
         self.freq = [
             1000.0,
@@ -182,9 +135,7 @@ class FakeBlackPill:
 
         self.duty = [0.5, 0.5]
 
-        # ---------------------------------------------------------------------
         # Estado del códec
-        # ---------------------------------------------------------------------
 
         self.adc_on = True
 
@@ -192,18 +143,14 @@ class FakeBlackPill:
 
         self.differential = True
 
-        # ---------------------------------------------------------------------
         # Estado de transmisión
-        # ---------------------------------------------------------------------
 
         self.stream_on = False
 
         # LR = estéreo por defecto
         self.stream_channel = "LR"
 
-        # ---------------------------------------------------------------------
         # Estadísticas
-        # ---------------------------------------------------------------------
 
         self.commands_seen = []
 
@@ -213,9 +160,7 @@ class FakeBlackPill:
 
         self.stream_dropped = 0
 
-        # ---------------------------------------------------------------------
         # Buffers USB
-        # ---------------------------------------------------------------------
 
         self._rx = bytearray()
 
@@ -223,9 +168,7 @@ class FakeBlackPill:
 
         self._seq = 0
 
-        # ---------------------------------------------------------------------
         # Reloj DMA
-        # ---------------------------------------------------------------------
 
         self._period = (
             self.block / self.fs
@@ -235,9 +178,7 @@ class FakeBlackPill:
 
         self._frames_done = 0
 
-        # ---------------------------------------------------------------------
         # Estado de fase
-        # ---------------------------------------------------------------------
 
         self._phase = [
             0.0,
@@ -253,9 +194,7 @@ class FakeBlackPill:
             0.0,
         ]
 
-    # =========================================================================
     # RELOJ DE ADQUISICIÓN
-    # =========================================================================
 
     def start(self, now):
         """Inicializa el reloj de adquisición."""
@@ -286,9 +225,7 @@ class FakeBlackPill:
             )
         ]
 
-    # =========================================================================
     # SELECCIÓN DEL TIPO DE TRAMA
-    # =========================================================================
 
     def _audio_frame_type(self):
         """
@@ -310,9 +247,7 @@ class FakeBlackPill:
             else 1
         )
 
-    # =========================================================================
     # GENERACIÓN DE TRAMAS
-    # =========================================================================
 
     def tick(self, now):
         """
@@ -336,9 +271,7 @@ class FakeBlackPill:
 
         self._frames_done = due
 
-        # ---------------------------------------------------------------------
         # Si no hay transmisión, avanzar los generadores
-        # ---------------------------------------------------------------------
 
         if not self.stream_on:
 
@@ -346,9 +279,7 @@ class FakeBlackPill:
 
             return
 
-        # ---------------------------------------------------------------------
         # Tipo de trama y tamaño
-        # ---------------------------------------------------------------------
 
         frame_type = self._audio_frame_type()
 
@@ -363,15 +294,11 @@ class FakeBlackPill:
             + self.block * bytes_per_frame
         )
 
-        # ---------------------------------------------------------------------
         # Generar bloques pendientes
-        # ---------------------------------------------------------------------
 
         for k in range(todo):
 
-            # -----------------------------------------------------------------
             # Verificar espacio en buffer
-            # -----------------------------------------------------------------
 
             available = (
                 self.ring_size
@@ -392,15 +319,11 @@ class FakeBlackPill:
 
                 return
 
-            # -----------------------------------------------------------------
             # Generar ambos canales internamente
-            # -----------------------------------------------------------------
 
             samples = self._render_block()
 
-            # -----------------------------------------------------------------
             # Seleccionar canales transmitidos
-            # -----------------------------------------------------------------
 
             if self.stream_channel == "L":
 
@@ -414,18 +337,14 @@ class FakeBlackPill:
 
                 selected = samples
 
-            # -----------------------------------------------------------------
             # Codificar PCM24
-            # -----------------------------------------------------------------
 
             payload = encode_audio(
                 selected,
                 frame_type=frame_type,
             )
 
-            # -----------------------------------------------------------------
             # Construir trama binaria
-            # -----------------------------------------------------------------
 
             frame = pack_frame(
                 frame_type,
@@ -434,23 +353,17 @@ class FakeBlackPill:
                 n=self.block,
             )
 
-            # -----------------------------------------------------------------
             # Guardar en buffer
-            # -----------------------------------------------------------------
 
             self._tx += frame
 
-            # -----------------------------------------------------------------
             # Avanzar secuencia
-            # -----------------------------------------------------------------
 
             self._seq = (
                 self._seq + 1
             ) & 0xFF
 
-    # =========================================================================
     # BUFFER DE TRANSMISIÓN USB
-    # =========================================================================
 
     @property
     def tx_available(self):
@@ -503,9 +416,7 @@ class FakeBlackPill:
             self._seq + 1
         ) & 0xFF
 
-    # =========================================================================
     # RECEPCIÓN DE COMANDOS USB
-    # =========================================================================
 
     def receive(self, data):
         """
@@ -538,9 +449,7 @@ class FakeBlackPill:
 
                 self._rx.clear()
 
-    # =========================================================================
     # INTERPRETACIÓN DE COMANDOS
-    # =========================================================================
 
     def _parse_command(self, cmd):
         """
@@ -555,9 +464,7 @@ class FakeBlackPill:
             "R": 1,
         }.get(cmd[:1])
 
-        # ---------------------------------------------------------------------
         # Frecuencia
-        # ---------------------------------------------------------------------
 
         if ch is not None and cmd[1:6] == "FREQ:":
 
@@ -565,9 +472,7 @@ class FakeBlackPill:
                 cmd[6:]
             )
 
-        # ---------------------------------------------------------------------
         # Amplitud
-        # ---------------------------------------------------------------------
 
         elif ch is not None and cmd[1:5] == "AMP:":
 
@@ -575,9 +480,7 @@ class FakeBlackPill:
                 _atof(cmd[5:])
             )
 
-        # ---------------------------------------------------------------------
         # Encendido de salida
-        # ---------------------------------------------------------------------
 
         elif ch is not None and cmd[1:] == "ON":
 
@@ -587,9 +490,7 @@ class FakeBlackPill:
 
             self.on[ch] = False
 
-        # ---------------------------------------------------------------------
         # Forma de onda
-        # ---------------------------------------------------------------------
 
         elif ch is not None and cmd[1:6] == "WAVE:":
 
@@ -603,9 +504,7 @@ class FakeBlackPill:
 
                 self.ignored.append(cmd)
 
-        # ---------------------------------------------------------------------
         # Chirp
-        # ---------------------------------------------------------------------
 
         elif ch is not None and cmd[1:7] == "CHIRP:":
 
@@ -627,9 +526,7 @@ class FakeBlackPill:
 
                 self.ignored.append(cmd)
 
-        # ---------------------------------------------------------------------
         # Configuración del códec
-        # ---------------------------------------------------------------------
 
         elif cmd == "DIFF":
 
@@ -651,9 +548,7 @@ class FakeBlackPill:
                 _atof(cmd[4:]) != 0
             )
 
-        # ---------------------------------------------------------------------
         # TRANSMISIÓN - PROTOCOLO ACTUALIZADO
-        # ---------------------------------------------------------------------
 
         elif cmd in (
             "STREAM:1",
@@ -673,25 +568,19 @@ class FakeBlackPill:
 
             self.stream_on = False
 
-        # ---------------------------------------------------------------------
         # PING / PONG
-        # ---------------------------------------------------------------------
 
         elif cmd == "PING":
 
             self._push_text("PONG")
 
-        # ---------------------------------------------------------------------
         # Comando desconocido
-        # ---------------------------------------------------------------------
 
         else:
 
             self.ignored.append(cmd)
 
-    # =========================================================================
     # GENERADORES DE SEÑALES
-    # =========================================================================
 
     def _generator(self, ch, n):
         """
@@ -729,9 +618,7 @@ class FakeBlackPill:
                 )
             )
 
-        # ---------------------------------------------------------------------
         # Fase
-        # ---------------------------------------------------------------------
 
         dphi = (
             2.0
@@ -758,9 +645,7 @@ class FakeBlackPill:
             self._phase2[ch] = (self._phase2[ch] + dphi2 * n) % (2.0 * math.pi)
             return np.sin(phase) + (self.amp2[ch] / max(self.amp[ch], 1e-9)) * np.sin(phase2)
 
-        # ---------------------------------------------------------------------
         # Cuadrada
-        # ---------------------------------------------------------------------
 
         if self.wave[ch] == Waveform.SQUARE:
 
@@ -777,9 +662,7 @@ class FakeBlackPill:
         if self.wave[ch] == Waveform.DC:
             return np.ones(n, dtype=float)
 
-        # ---------------------------------------------------------------------
         # Triangular
-        # ---------------------------------------------------------------------
 
         if self.wave[ch] == Waveform.TRIANGLE:
 
@@ -787,15 +670,11 @@ class FakeBlackPill:
                 2.0 / math.pi
             ) * np.arcsin(sine)
 
-        # ---------------------------------------------------------------------
         # Senoidal
-        # ---------------------------------------------------------------------
 
         return sine
 
-    # =========================================================================
     # AVANCE TEMPORAL SIN GENERAR MUESTRAS
-    # =========================================================================
 
     def _advance(self, frames):
         """
@@ -827,9 +706,7 @@ class FakeBlackPill:
                 + n / self.fs
             ) % duration
 
-    # =========================================================================
     # SIMULACIÓN DEL ADC
-    # =========================================================================
 
     def _render_block(self):
         """
@@ -883,9 +760,7 @@ class FakeBlackPill:
         return output
 
 
-# =============================================================================
 # TRANSPORTE SIMULADO
-# =============================================================================
 
 class SimulatedTransport(Transport):
     """
@@ -952,9 +827,7 @@ class SimulatedTransport(Transport):
 
         self._open = False
 
-    # =========================================================================
     # ESTADO
-    # =========================================================================
 
     @property
     def is_open(self):
@@ -976,9 +849,7 @@ class SimulatedTransport(Transport):
 
         self._open = False
 
-    # =========================================================================
     # SINCRONIZACIÓN
-    # =========================================================================
 
     def _sync(self, now):
         """
@@ -1002,9 +873,7 @@ class SimulatedTransport(Transport):
 
         self._to_host()
 
-    # =========================================================================
     # TRANSFERENCIA AL BUFFER DEL HOST
-    # =========================================================================
 
     def _to_host(self):
         """Transfiere bytes pendientes al buffer del host."""
@@ -1048,9 +917,7 @@ class SimulatedTransport(Transport):
 
         return output
 
-    # =========================================================================
     # LECTURA
-    # =========================================================================
 
     def read(self):
         """
@@ -1109,9 +976,7 @@ class SimulatedTransport(Transport):
 
         return self._take(n)
 
-    # =========================================================================
     # ESCRITURA
-    # =========================================================================
 
     def write(self, data):
         """
@@ -1136,9 +1001,7 @@ class SimulatedTransport(Transport):
         # Transferir respuestas inmediatas
         self._to_host()
 
-    # =========================================================================
     # LIMPIEZA DE ENTRADA
-    # =========================================================================
 
     def reset_input(self):
         """Descarta datos pendientes de recepción."""
@@ -1150,4 +1013,3 @@ class SimulatedTransport(Transport):
         self._host.clear()
 
         self.device.clear_tx()
-

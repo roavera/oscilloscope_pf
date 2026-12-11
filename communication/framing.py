@@ -1,16 +1,4 @@
-"""
-FrameParser: convierte el chorro de bytes del puerto (llega en trozos de cualquier tamaño) en tramas completas.
-
-Es la misma lógica que `Receptor._procesar` de visor_adc.py: buscar AA 55, validar tipo y n, esperar la trama
-entera y contar saltos de seq. Lo que agrega es que NO tira bytes en silencio: los cuenta (LinkStats), así se
-puede saber qué tan sano está el enlace. Sin hilos, sin puertos: se le dan bytes con feed() y devuelve tramas.
-
-Reconoce audio estéreo, mono L y mono R con el protocol.py actualizado.
-Mientras busca sincronismo, espera la marca de la siguiente trama para
-confirmar una trama de audio. Una trama de audio aislada puede quedar
-pendiente; este parser está pensado para streaming continuo.
-No hay CRC propio: la resincronización es una comprobación heurística.
-"""
+"""Reconstruye las tramas a partir de los bytes recibidos."""
 from __future__ import annotations
 
 from dataclasses import dataclass, asdict
@@ -22,9 +10,7 @@ from .protocol import (SYNC, HEADER_SIZE, FrameType, MAX_AUDIO_FRAMES, MAX_TEXT_
                        is_audio_frame, audio_channels)
 
 
-# ======================================================================================
 #  Lo que sale del parser
-# ======================================================================================
 @dataclass
 class AudioFrame:
     seq: int
@@ -63,9 +49,7 @@ class LinkStats:
         return asdict(self)
 
 
-# ======================================================================================
 #  El parser
-# ======================================================================================
 class FrameParser:
     def __init__(self, max_audio_frames=MAX_AUDIO_FRAMES, max_text_len=MAX_TEXT_LEN,
                  expected_audio_frames=EXPECTED_AUDIO_FRAMES):

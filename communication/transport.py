@@ -1,11 +1,4 @@
-"""
-Transportes: por dónde se mueven los bytes. Todos cumplen la misma interfaz mínima (`Transport`), así el resto
-de `communications/` no sabe si habla con el puerto USB real, con la placa simulada (simulator.py) o con lo que
-se agregue más adelante (un archivo grabado, un socket...).
-
-Acá también está la búsqueda del puerto: el COM de la Black Pill cambia de número entre PCs, así que se la
-reconoce por el VID:PID del USB (0483:5740 es el «STM32 Virtual ComPort» que genera CubeMX por defecto).
-"""
+"""Define el transporte serie y busca la placa por USB."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -23,9 +16,7 @@ DEFAULT_USB_IDS = ((0x0483, 0x5740),)    # (VID, PID) del STM32 Virtual ComPort
 RX_BUFFER_BYTES = 1 << 20                # buffer de recepción que se le pide a Windows (por defecto 4 kB = 7 ms de audio)
 
 
-# ======================================================================================
 #  Interfaz
-# ======================================================================================
 class Transport:
     """Lo mínimo que necesita DeviceSession de un enlace de bytes."""
     description = "transporte"
@@ -59,9 +50,7 @@ class Transport:
         self.close()
 
 
-# ======================================================================================
 #  Puerto serie real (USB CDC)
-# ======================================================================================
 def _open_error_message(port, exc):
     text = str(exc)
     low = text.lower()
@@ -146,9 +135,7 @@ class SerialTransport(Transport):
                 pass                                          # si el puerto murió, el próximo read() lo informa
 
 
-# ======================================================================================
 #  Búsqueda del puerto
-# ======================================================================================
 @dataclass(frozen=True)
 class PortInfo:
     device: str                  # 'COM5', '/dev/ttyACM0'

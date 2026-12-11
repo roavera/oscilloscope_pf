@@ -1,3 +1,5 @@
+# Archivos locales excluidos del repositorio.
+
 # Python: bytecode y cachés
 __pycache__/
 *.py[cod]

@@ -127,7 +127,7 @@ class MathMarker(ChannelMarker):
 
 
 class OscilloscopePlot(QWidget):
-    
+
     # Se emite solo cuando el usuario arrastra el trigger.
     trigger_level_changed = Signal(float)
     horizontal_position_changed = Signal(float)
@@ -192,23 +192,20 @@ class OscilloscopePlot(QWidget):
         self._math_bounds = None
         self._math_x = np.array([], dtype=float)
         self.display_theme = "dark"
-        self.calibration_label = "Sin calibrar"
         self.voltage_units = False
         self.interpolation_mode = "linear"
         self.create_interface()
         self._init_fastact_overlay()
-            
+
     def set_grid_enabled(self, enabled: bool):
         """Activa o desactiva la grilla del display."""
         self.grid.set_grid_enabled(enabled)
-
 
     def set_grid_intensity(self, percentage: int):
         """Ajusta la intensidad de la grilla entre 0 y 100 %."""
         percentage = max(0, min(100, int(percentage)))
         self.grid.set_grid_intensity(percentage / 100.0)
 
-    
     def set_display_theme(self, theme_name: str):
         """Cambia la apariencia del gráfico sin modificar la adquisición."""
 
@@ -292,7 +289,7 @@ class OscilloscopePlot(QWidget):
 
         # Repintar sin cambiar escalas ni muestras.
         self.plot_widget.update()
-        
+
         self.grid.set_theme(theme_name)
         # SCOPE_DAY_V4_PLOT
         self.channel_legend.setColor('#a8b5c8' if theme_name == 'dark' else '#40576D')
@@ -321,10 +318,8 @@ class OscilloscopePlot(QWidget):
                 y_range[1] - y_range[0],
             )
         )
-    
-    # ================================================================
+
     # INTERFAZ
-    # ================================================================
 
     def create_interface(self):
         layout = QVBoxLayout(self)
@@ -438,9 +433,7 @@ class OscilloscopePlot(QWidget):
         self.measurement_overlay.hide()
         self.plot_widget.addItem(self.measurement_overlay, ignoreBounds=True)
 
-        # ------------------------------------------------------------
         # NIVEL DE TRIGGER
-        # ------------------------------------------------------------
 
         self.trigger_line = pg.InfiniteLine(
             pos=self.trigger_level,
@@ -473,9 +466,7 @@ class OscilloscopePlot(QWidget):
             self._on_trigger_dragged
         )
 
-        # ------------------------------------------------------------
         # REFERENCIA TEMPORAL DEL TRIGGER
-        # ------------------------------------------------------------
 
         self.trigger_vertical_line = pg.InfiniteLine(
             pos=0.0,
@@ -498,9 +489,7 @@ class OscilloscopePlot(QWidget):
             self._on_horizontal_reference_dragged
         )
 
-        # ------------------------------------------------------------
         # AVISO DE NIVEL FUERA DE PANTALLA
-        # ------------------------------------------------------------
 
         self.trigger_notice = pg.TextItem(
             color="#ff40c8",
@@ -528,7 +517,7 @@ class OscilloscopePlot(QWidget):
         self._create_cursors()
         self.update_scales()
         self._update_grid()
-        
+
         self.set_display_theme(self.display_theme)
 
     def _update_channel_marker(self, *args):
@@ -551,9 +540,7 @@ class OscilloscopePlot(QWidget):
         envelope = self._math_bounds is not None and self._math_bounds[0].size > 0
         self.math_marker.setVisible(self.math_visible and (signal or envelope))
 
-    # ================================================================
     # RANGOS VISIBLES
-    # ================================================================
 
     def vertical_range(self):
         half = self.vertical_divisions / 2
@@ -737,8 +724,7 @@ class OscilloscopePlot(QWidget):
         self._update_trigger_notice()
         self._refresh_channel_curves()
 
-    def set_calibration_label(self, label, *, in_volts=False):
-        self.calibration_label = str(label)
+    def set_voltage_units(self, in_volts):
         self.voltage_units = bool(in_volts)
         self._refresh_channel_curves()
         self._refresh_math()
@@ -817,7 +803,7 @@ class OscilloscopePlot(QWidget):
             text + (" · FASTACT (persistencia)" if getattr(self, "fastact_active", False) else
                     (" · ROLL (sin trigger)" if self.roll_active else
                      f" · Trigger CH{self.trigger_channel}")) +
-            f" · {self.calibration_label}" + mode
+            mode
         )
         self.channel_legend.setPos(self.horizontal_position, self.vertical_divisions / 2)
         self._refresh_cursors()
@@ -944,9 +930,7 @@ class OscilloscopePlot(QWidget):
 
         self.trigger_notice.setVisible(outside and not self.roll_active)
 
-    # ================================================================
     # ARRASTRE DEL TRIGGER
-    # ================================================================
 
     def _on_trigger_dragged(self, line):
         y_min, y_max = self.vertical_range()
@@ -959,9 +943,7 @@ class OscilloscopePlot(QWidget):
         self.set_trigger_level(level)
         self.trigger_level_changed.emit(level)
 
-    # ================================================================
     # MOSTRAR SEÑAL
-    # ================================================================
 
     def _signal_time_axis(self, length, sample_rate, trigger_sample=None):
         sample_rate = float(sample_rate)
@@ -1111,9 +1093,7 @@ class OscilloscopePlot(QWidget):
         self.curve_ch2.setData([], [])
         self._refresh_cursors()
 
-    # ================================================================
     # ACTUALIZACIÓN DESDE EL CONTROLADOR
-    # ================================================================
 
     def set_horizontal_view(self, acquisition_time_division, reference, delay, zoom):
         """Cambia únicamente el viewport sin reactivar el procesador/trigger."""
@@ -1211,9 +1191,7 @@ class OscilloscopePlot(QWidget):
         self.horizontal_position = position
         self.update_scales()
 
-    # ================================================================
     # CURSORES: MANUAL Y TRACK SOBRE CH1 O CH2
-    # ================================================================
 
     def _create_cursors(self):
         self.cursor_lines = []
@@ -1462,4 +1440,3 @@ class OscilloscopePlot(QWidget):
             self.cursor_data_changed.emit(dict(cards=cards,positions=[(v-lo)/(hi-lo) if hi>lo else 0 for v in values],result=result,status=status))
         finally:
             self._cursor_updating = False
-

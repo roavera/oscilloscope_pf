@@ -99,12 +99,6 @@ class MeasurementsMixin:
                     note += " · señal Hi-Res"
                 elif mode == "peak_detect":
                     note += " · muestras originales de Peak Detect"
-                if source == "audio":
-                    note += " · audio calibrado" if units[ch] == "V" else " · unidades digitales"
-                elif source == "blackpill_usb" and units[ch] != "V":
-                    note += " · escala sin calibración verificada"
-                elif source == "simulator":
-                    note += " · voltios simulados"
             notes.append(note)
         self.controls.measurement_controls.set_readings(
             results, units, notes, timing, transients, interchannel

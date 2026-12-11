@@ -1,11 +1,4 @@
-"""Disparo por ancho de pulso sobre muestras calibradas.
-
-Se integra como sustituto de Edge_Trigger: mantiene la API crossings/find/capture,
-la localización submuestra y la compatibilidad con CaptureSequence y Holdoff.
-
-El evento se confirma al FINAL del pulso (flanco de cierre), nunca al inicio.
-La muestra original no se modifica. No detecta pulsos abiertos antes del buffer.
-"""
+"""Disparo por ancho de pulso sobre muestras calibradas."""
 from __future__ import annotations
 
 from dataclasses import dataclass

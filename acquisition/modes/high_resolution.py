@@ -1,9 +1,4 @@
-"""High Resolution: promediado espacial (en tiempo) dentro de una captura.
-
-Cada bloque de N muestras produce un promedio. Las muestras resultantes
-corresponden al centro temporal de cada bloque; la frecuencia efectiva es
-fs/N. No acumula capturas distintas ni modifica la entrada.
-"""
+"""High Resolution: promediado espacial (en tiempo) dentro de una captura."""
 
 import numpy as np
 

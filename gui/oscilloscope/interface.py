@@ -62,7 +62,6 @@ class InterfaceMixin:
         self.splitter.splitterMoved.connect(self._save_splitter_width)
         QTimer.singleShot(0, self._restore_splitter_width)
 
-
     def _restore_splitter_width(self):
         """Recupera el ancho lateral sin reducir demasiado el gráfico."""
         width = self._layout_settings.value(
@@ -78,14 +77,12 @@ class InterfaceMixin:
         self.splitter.setSizes([max(plot_min, available - width), width])
         self._restoring_splitter = False
 
-
     def _save_splitter_width(self, position, index):
         """Guarda el ancho elegido arrastrando el separador."""
         if not self._restoring_splitter:
             self._layout_settings.setValue(
                 "layout/sidebar_width_v2", self.splitter.sizes()[1]
             )
-
 
     def connect_signals(self):
         resets = self.controls.reset_buttons
@@ -218,7 +215,7 @@ class InterfaceMixin:
         self.controls.single_clicked.connect(
             self.single
         )
-        
+
         # Selector de modos de adquisición
         self.controls.acquisition_mode_changed.connect(
             self.set_acquisition_mode

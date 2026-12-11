@@ -1,37 +1,4 @@
-
-"""
-Herramienta de consola para la comunicación con Blackpill.
-
-Proyecto: oscilloscope_pf
-Módulo: communication/__main__.py
-
-Permite:
-    - Listar puertos USB COM.
-    - Verificar comunicación mediante PING/PONG.
-    - Monitorear CH1 (L), CH2 (R) o ambos (LR).
-    - Medir frecuencia, pico y RMS.
-    - Detectar pérdidas de tramas.
-    - Enviar comandos al firmware.
-    - Probar todo mediante la Blackpill simulada.
-
-Ejemplos:
-
-    python -m communication ports
-
-    python -m communication ping --simulated
-
-    python -m communication monitor --simulated --channel L
-
-    python -m communication monitor --simulated --channel R
-
-    python -m communication monitor --simulated --channel LR
-
-    python -m communication monitor --port COM5 --channel L
-
-    python -m communication send --simulated LFREQ:1000 LAMP:50
-
-    python -m communication commands
-"""
+"""Herramienta de consola para la comunicación con Blackpill."""
 
 from __future__ import annotations
 
@@ -56,9 +23,7 @@ from .transport import (
 )
 
 
-# ============================================================
 # CONFIGURACIÓN
-# ============================================================
 
 DEFAULT_CHANNEL = "L"
 DEFAULT_FS = FIRMWARE_FS
@@ -67,9 +32,7 @@ DEFAULT_SECONDS = 5.0
 TONE_WINDOW = 16384
 
 
-# ============================================================
 # TRANSPORTE
-# ============================================================
 
 def _transport(args):
     """
@@ -93,9 +56,7 @@ def _transport(args):
     return SerialTransport(port)
 
 
-# ============================================================
 # MEDICIONES
-# ============================================================
 
 def _dbfs(value):
     """Convierte amplitud normalizada a dBFS."""
@@ -191,9 +152,7 @@ def _tone(samples, fs):
     return frequency
 
 
-# ============================================================
 # LISTAR PUERTOS
-# ============================================================
 
 def cmd_ports(args):
     """Lista los puertos serie disponibles."""
@@ -217,9 +176,7 @@ def cmd_ports(args):
     return 0
 
 
-# ============================================================
 # PING / PONG
-# ============================================================
 
 def cmd_ping(args):
     """Verifica que el dispositivo responda PONG."""
@@ -259,9 +216,7 @@ def cmd_ping(args):
     return 1
 
 
-# ============================================================
 # MONITOREO DE AUDIO
-# ============================================================
 
 def cmd_monitor(args):
     """
@@ -331,18 +286,14 @@ def cmd_monitor(args):
 
             for frame in frames:
 
-                # ----------------------------------------
                 # TRAMA DE TEXTO
-                # ----------------------------------------
 
                 if isinstance(frame, TextFrame):
 
                     print(f"Texto recibido: {frame.text}")
                     continue
 
-                # ----------------------------------------
                 # TRAMA DE AUDIO
-                # ----------------------------------------
 
                 if not isinstance(frame, AudioFrame):
                     continue
@@ -372,9 +323,7 @@ def cmd_monitor(args):
                         )
                     )[-TONE_WINDOW:]
 
-            # --------------------------------------------
             # REPORTE PERIÓDICO
-            # --------------------------------------------
 
             if now - last_report >= 1.0:
 
@@ -435,9 +384,7 @@ def cmd_monitor(args):
 
         session.stop_stream()
 
-    # ====================================================
     # RESUMEN FINAL
-    # ====================================================
 
     print("\nRESUMEN DE ADQUISICIÓN")
     print("=" * 60)
@@ -482,9 +429,7 @@ def cmd_monitor(args):
     return 0
 
 
-# ============================================================
 # ENVIAR COMANDOS
-# ============================================================
 
 def cmd_send(args):
     """Envía comandos ASCII al dispositivo."""
@@ -522,9 +467,7 @@ def cmd_send(args):
     return 0
 
 
-# ============================================================
 # CATÁLOGO DE COMANDOS
-# ============================================================
 
 def cmd_commands(args):
     """Muestra los comandos disponibles."""
@@ -544,9 +487,7 @@ def cmd_commands(args):
     return 0
 
 
-# ============================================================
 # ARGUMENTOS DE CONSOLA
-# ============================================================
 
 def build_parser():
 
@@ -579,9 +520,7 @@ def build_parser():
         required=True,
     )
 
-    # ----------------------------------------
     # PORTS
-    # ----------------------------------------
 
     p = sub.add_parser(
         "ports",
@@ -590,9 +529,7 @@ def build_parser():
 
     p.set_defaults(func=cmd_ports)
 
-    # ----------------------------------------
     # PING
-    # ----------------------------------------
 
     p = sub.add_parser(
         "ping",
@@ -608,9 +545,7 @@ def build_parser():
 
     p.set_defaults(func=cmd_ping)
 
-    # ----------------------------------------
     # MONITOR
-    # ----------------------------------------
 
     p = sub.add_parser(
         "monitor",
@@ -644,9 +579,7 @@ def build_parser():
 
     p.set_defaults(func=cmd_monitor)
 
-    # ----------------------------------------
     # SEND
-    # ----------------------------------------
 
     p = sub.add_parser(
         "send",
@@ -668,9 +601,7 @@ def build_parser():
 
     p.set_defaults(func=cmd_send)
 
-    # ----------------------------------------
     # COMMANDS
-    # ----------------------------------------
 
     p = sub.add_parser(
         "commands",
@@ -682,9 +613,7 @@ def build_parser():
     return parser
 
 
-# ============================================================
 # MAIN
-# ============================================================
 
 def main(argv=None):
 

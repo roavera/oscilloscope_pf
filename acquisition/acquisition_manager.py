@@ -1,37 +1,4 @@
-"""Selecciona y administra fuentes de adquisición del osciloscopio.
-
-El callback recibe float32 (N,) para un canal y (N,2) para dos.
-Los datos de Blackpill están normalizados, NO calibrados en voltios.
-
-Conserva start(callback), stop(), change_source(), get_data(), clear_buffers()
-y configure_simulator(). USB start() ahora es ASÍNCRONO: is_connecting=True
-hasta recibir audio; is_running=True solo cuando se confirma la recepción.
-
-Notificaciones opcionales del constructor, también asignables como atributos:
-  on_state_changed(state): connecting / connected / stopped / error.
-  on_error(exception): fallo de apertura, lectura, callback de datos o cierre USB.
-  on_discontinuity(): corte del historial ANTES del siguiente bloque de datos.
-
-Los callbacks USB se ejecutan en el hilo lector. No tocar widgets desde ellos.
-Para estado/error emitir señales Qt. Para discontinuidad limpiar el buffer del
-consumidor bajo su lock aquí, o encolar corte y datos juntos y en orden.
-Los callbacks deben ser rápidos y no llamar start/stop/change_source.
-Usar un único hilo de control para esas operaciones (normalmente Qt).
-
-La GUI anterior debe adaptarse: no rechazar USB porque is_running sea False
-inmediatamente después de start(). No incluye reconexión automática.
-CH1 usa channels=1; estéreo usa channels=2. Fs nominal: 97656.25 Hz.
-Para probar la ruta USB sin placa: usb_simulated=True.
-
-Ejemplo:
-    manager = AcquisitionManager(
-        source=AcquisitionManager.BLACKPILL_USB, usb_port="COM5", channels=1,
-        on_state_changed=print, on_error=print,
-    )
-    manager.start(procesar_muestras)
-    # Al cerrar, desde el hilo de control: manager.stop()s
-
-"""
+"""Selecciona y administra fuentes de adquisición del osciloscopio."""
 from __future__ import annotations
 
 import math
@@ -247,6 +214,7 @@ class _USBBackend:
 
 
 class AcquisitionManager:
+    """Administra las fuentes. Los callbacks USB se ejecutan en el hilo lector."""
     AUDIO = "audio"
     SIMULATOR = "simulator"
     BLACKPILL_USB = "blackpill_usb"
@@ -485,4 +453,3 @@ class AcquisitionManager:
                 raise
             self._backend = None
         self._set_state(self.STOPPED)
-

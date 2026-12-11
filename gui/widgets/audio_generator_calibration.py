@@ -44,7 +44,7 @@ class CalibrationDialog(QDialog):
         self.setModal(True)
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(f'{name} · {self.rate:g} Hz · {self.channels} canal(es)'))
-        note = QLabel('Conectá una senoide de referencia a la entrada elegida. Usá una tensión segura y conocida en los bornes, offset 0 V. Desactivá AGC y mejoras de audio. No cambies la ganancia durante el procedimiento.')
+        note = QLabel('Conectá una señal senoidal de referencia a la entrada elegida. Usá una tensión segura y conocida en los bornes, offset 0 V. Desactivá AGC y mejoras de audio. No cambies la ganancia durante el procedimiento.')
         note.setWordWrap(True)
         layout.addWidget(note)
         form = QFormLayout()

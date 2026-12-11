@@ -1,15 +1,4 @@
-"""Protocolo Blackpill / PCM3060 (Firmware_PCB).
-
-PC -> placa: comandos ASCII terminados en LF (b'\n').
-Placa -> PC: AA 55 | tipo u8 | secuencia u8 | cantidad u16 LE | payload.
-
-Tipos: 01 = estéreo L/R, 02 = texto, 03 = mono L, 04 = mono R.
-Cantidad cuenta muestras POR CANAL; en texto cuenta bytes.
-PCM24 con signo, little-endian; salida float32 normalizada, NO voltios.
-
-Este módulo define formatos y conversiones. No abre puertos ni junta
-fragmentos: esas tareas corresponden a transport.py y framing.py.
-"""
+"""Define el formato de las tramas y convierte muestras PCM24."""
 import operator
 import struct
 from enum import IntEnum
@@ -19,7 +8,7 @@ import numpy as np
 SYNC = b"\xAA\x55"
 _HEADER = struct.Struct("<2sBBH")
 HEADER_SIZE = _HEADER.size
-FIRMWARE_FS = 97656.25 #95982.142857 #97656.25#95982.142857  # Valor nominal: no viene incluido en las tramas.
+FIRMWARE_FS = 97656.25  # Frecuencia nominal por canal, ausente en las tramas.
 
 # Se conservan por compatibilidad: estas dos constantes describen ESTÉREO.
 CHANNELS = 2

@@ -1,12 +1,4 @@
-"""Runt Trigger: detecta pulsos que no alcanzan el segundo umbral.
-
-HIGH runt: desde debajo de `lower` se supera `lower` pero NO se alcanza
-`upper`, antes de volver debajo de `lower`.
-LOW runt: desde encima de `upper` se cruza `upper` hacia abajo pero NO
-se llega a `lower`, antes de volver encima de `upper`.
-
-Se dispara en el flanco de retorno (pulso confirmado). No crea muestras.
-"""
+"""Runt Trigger: detecta pulsos que no alcanzan el segundo umbral."""
 from __future__ import annotations
 
 import math

@@ -1,9 +1,4 @@
-"""Navegación temporal: zoom y delay sin alterar la adquisición/trigger.
-
-Sólo en STOP se explora el historial RAW del modo Sampling. Para Average,
-Envelope, Peak Detect y Hi-Res el zoom actúa sobre la captura procesada
-actual, sin recalcular ni inventar muestras. En RUN se muestra x1, delay 0.
-"""
+"""Navegación temporal: zoom y delay sin alterar la adquisición/trigger."""
 import numpy as np
 
 from horizontal_navigation import HorizontalView

@@ -1,4 +1,4 @@
-"""Mediciones de amplitud sobre una captura, sin dependencias de la GUI."""
+"""Calcula mediciones de amplitud, tiempo y retardo entre canales."""
 from dataclasses import dataclass
 
 import numpy as np
@@ -19,7 +19,7 @@ class AmplitudeMeasurements:
 
 
 def measure_amplitude(samples, sample_rate=None):
-    
+
     values = np.asarray(samples, dtype=np.float64)
     if values.ndim != 1:
         raise ValueError("Las mediciones requieren una señal de un solo canal")

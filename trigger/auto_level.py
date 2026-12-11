@@ -1,8 +1,4 @@
-"""Estimación robusta de un nivel Edge a partir de muestras ya calibradas.
-
-Auto Level NO modifica la captura ni aplica filtrado al canal: únicamente
-propone un nivel de trigger. No es Autoset ni seguimiento automático.
-"""
+"""Estima el nivel de disparo a partir de las muestras."""
 from __future__ import annotations
 
 import numpy as np

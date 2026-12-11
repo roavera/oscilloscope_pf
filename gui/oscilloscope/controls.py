@@ -25,14 +25,12 @@ class ControlsMixin:
         self.set_trigger_mode(FACTORY_DEFAULTS["trigger_mode"])
         self.set_trigger_holdoff(FACTORY_DEFAULTS["trigger_holdoff"])
 
-
     def reset_horizontal_controls(self, _checked=False):
         self.set_horizontal_zoom(FACTORY_DEFAULTS["horizontal_zoom"])
         self.set_horizontal_delay(FACTORY_DEFAULTS["horizontal_delay"])
         self.set_time_per_division(FACTORY_DEFAULTS["time_per_division"])
         self.set_horizontal_reference("Center")
         self.set_horizontal_position(FACTORY_DEFAULTS["horizontal_position"])
-
 
     def reset_vertical_controls(self, channel):
         if channel == 1:
@@ -67,7 +65,6 @@ class ControlsMixin:
         self.erase_autostore()
         self.reset_accumulation()
         self.update_controls_state()
-
 
     def set_time_per_division(self, value):
         value = float(value)
@@ -106,7 +103,6 @@ class ControlsMixin:
         else:
             self._redraw_last_acquisition()
         self.update_controls_state()
-
 
     def set_horizontal_position(self, divisions):
         divisions = float(divisions)
@@ -147,7 +143,6 @@ class ControlsMixin:
             self._redraw_last_acquisition()
         self.update_controls_state()
 
-
     def set_ch2_volts_per_division(self, value):
         value = float(value)
         if not np.isfinite(value) or value <= 0:
@@ -159,7 +154,6 @@ class ControlsMixin:
         self.plot.set_channel_settings(2, scale=value)
         self.update_trigger_range()
 
-
     def set_ch2_position(self, divisions):
         if not np.isfinite(divisions):
             return
@@ -168,7 +162,6 @@ class ControlsMixin:
         self.controls.ch2_controls.set_position(self.ch2_position_divisions)
         self.plot.set_channel_settings(2, position=self.ch2_position_divisions)
         self.update_trigger_range()
-
 
     def set_trigger_holdoff(self, seconds):
         """Tiempo de espera entre disparos en segundos (0 = desactivado)."""
@@ -366,7 +359,6 @@ class ControlsMixin:
         self.update_trigger_range()
         self.update_controls_state()
 
-
     def set_volts_per_division(self, value):
         value = float(value)
 
@@ -383,7 +375,6 @@ class ControlsMixin:
         self.set_vertical_position(
             self.vertical_position_divisions
         )
-
 
     def set_vertical_position(self, divisions):
         divisions = float(divisions)
@@ -414,7 +405,6 @@ class ControlsMixin:
 
         self.update_trigger_range()
 
-
     def update_trigger_range(self):
         scale = self.volts_per_division if self.trigger_channel == 1 else self.ch2_volts_per_division
         position = self.vertical_position_divisions if self.trigger_channel == 1 else self.ch2_position_divisions
@@ -425,7 +415,6 @@ class ControlsMixin:
             minimum,
             maximum,
         )
-
 
     def set_trigger_level(self, value):
         value = float(value)
@@ -444,7 +433,6 @@ class ControlsMixin:
         self.trigger_found = False
         self.update_controls_state()
 
-
     def set_trigger_slope(self, value):
         if value not in ("Rising", "Falling"):
             return
@@ -458,7 +446,6 @@ class ControlsMixin:
 
         self.trigger_found = False
         self.update_controls_state()
-
 
     def set_trigger_mode(self, value):
         if value not in ("Auto", "Normal", "Single"):

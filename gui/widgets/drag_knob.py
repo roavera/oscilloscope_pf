@@ -68,9 +68,7 @@ class DragKnob(QDial):
 
         self.valueChanged.connect(self._emit_value)
 
-    # ================================================================
     # CONVERSIÓN ENTRE PASOS INTERNOS Y VALOR NUMÉRICO
-    # ================================================================
 
     def numeric_value(self):
         """Devuelve el valor en las unidades configuradas."""
@@ -98,9 +96,7 @@ class DragKnob(QDial):
     def _emit_value(self, _tick):
         self.value_changed.emit(self.numeric_value())
 
-    # ================================================================
     # ACTUALIZACIÓN DESDE EL CONTROLADOR
-    # ================================================================
 
     def set_value(self, value):
         """Actualiza la perilla sin emitir una nueva orden."""
@@ -161,9 +157,7 @@ class DragKnob(QDial):
         finally:
             del blocker
 
-    # ================================================================
     # ARRASTRE VERTICAL
-    # ================================================================
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
@@ -204,9 +198,7 @@ class DragKnob(QDial):
 
         super().mouseReleaseEvent(event)
 
-    # ================================================================
     # DOBLE CLIC PARA RESTABLECER
-    # ================================================================
 
     def mouseDoubleClickEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
@@ -224,9 +216,7 @@ class DragKnob(QDial):
 
         super().mouseDoubleClickEvent(event)
 
-    # ================================================================
     # RUEDA DEL MOUSE
-    # ================================================================
 
     def wheelEvent(self, event):
 

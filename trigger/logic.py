@@ -1,9 +1,4 @@
-"""Logic Trigger de dos canales: estados lógicos AND/OR/XOR y flancos.
-
-Los umbrales se expresan en VOLTIOS calibrados para cada entrada. El detector
-recibe obligatoriamente un array estéreo (N,2) alineado y no altera muestras.
-La posición del flanco lógico tiene resolución de una muestra.
-"""
+"""Detecta flancos en el resultado lógico de los dos canales."""
 from __future__ import annotations
 
 import math

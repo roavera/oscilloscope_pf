@@ -1,13 +1,4 @@
-"""Configura coeficientes físicos sin cambiar la codificación USB.
-
-Ejemplos desde la carpeta del proyecto:
-    python configurar_calibracion.py --show
-    python configurar_calibracion.py --channel 1 --gain 3.0 --offset 0.0
-    python configurar_calibracion.py --channel 1 --gain 2.994 --offset 0.013 --verified
-
-El flag --verified solo es adecuado si hubo medición frente a instrumento patrón.
-Reiniciar el osciloscopio después de modificar los parámetros.
-"""
+"""Configura coeficientes físicos sin cambiar la codificación USB."""
 import argparse
 import json
 from acquisition.voltage_calibration import VoltageCalibration

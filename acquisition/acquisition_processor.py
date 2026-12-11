@@ -1,32 +1,4 @@
-
-"""
-===============================================================================
-PROCESADOR DE ADQUISICIÓN
-===============================================================================
-Proyecto: Osciloscopio de Audio en Python
-
-Responsabilidades:
-    - Seleccionar el modo de adquisición.
-    - Validar y administrar la configuración.
-    - Coordinar el procesamiento por canal.
-    - Reiniciar los estados cuando cambia la configuración.
-    - Permitir incorporar los algoritmos de adquisición por separado.
-
-Modos:
-    sampling
-    peak_detect
-    average
-    envelope
-    fastact
-    high_resolution
-    roll
-
-NOTA:
-    Sampling, Peak Detect, Average, Envelope y High Resolution están implementados.
-    Los demás modos se incorporarán progresivamente.
-    FastAct y Roll requieren integración con la actualización de pantalla.
-===============================================================================
-"""
+"""Configura los modos de adquisición y procesa cada canal."""
 
 from copy import deepcopy
 from dataclasses import dataclass, replace
@@ -105,9 +77,7 @@ class AcquisitionProcessor:
             self.ENVELOPE: process_envelope,
             self.HIGH_RESOLUTION: process_high_resolution,
         }
-    # ============================================================
     # VALIDACIÓN
-    # ============================================================
 
     @staticmethod
     def _positive_integer(value):
@@ -154,9 +124,7 @@ class AcquisitionProcessor:
                     f"{name} debe ser un entero positivo"
                 )
 
-    # ============================================================
     # CONFIGURACIÓN
-    # ============================================================
 
     def set_mode(self, mode):
         """Selecciona el modo de adquisición."""
@@ -222,9 +190,7 @@ class AcquisitionProcessor:
 
         return self.config.average_count
 
-    # ============================================================
     # REGISTRO DE ALGORITMOS
-    # ============================================================
 
     def register_processor(self, mode, processor):
         """
@@ -259,9 +225,7 @@ class AcquisitionProcessor:
 
         self.reset()
 
-    # ============================================================
     # ESTADOS POR CANAL
-    # ============================================================
 
     def reset(self, channel=None):
         """
@@ -300,9 +264,7 @@ class AcquisitionProcessor:
 
         return self._states[channel]
 
-    # ============================================================
     # PROCESAMIENTO
-    # ============================================================
 
     def process(self, samples, channel=1):
         """
@@ -369,9 +331,7 @@ class AcquisitionProcessor:
             state,
         )
 
-    # ============================================================
     # INFORMACIÓN
-    # ============================================================
 
     def get_config(self):
         """Devuelve una copia de la configuración."""
@@ -399,4 +359,3 @@ class AcquisitionProcessor:
         target = {self.AVERAGE: self.config.average_count,
                   self.ENVELOPE: self.config.envelope_count}.get(self.config.mode, 1)
         return int(state.get("count", 0)), target
-

@@ -1,7 +1,4 @@
-"""
-Coordina transporte, comandos y decodificador de la Blackpill.
-Las tramas recibidas conservan su propia identidad de canal.
-"""
+"""Coordina transporte, comandos y decodificador de la Blackpill."""
 from __future__ import annotations
 
 import threading

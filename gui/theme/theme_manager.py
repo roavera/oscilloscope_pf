@@ -1,4 +1,3 @@
-
 """Administración de temas visuales de OSCILOSCOPIO."""
 from gui.theme.day_style import apply_day_palette, refresh_day_widgets
 

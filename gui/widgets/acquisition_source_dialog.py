@@ -1,7 +1,4 @@
-"""Configuración inicial de fuente, número de canales y simulación.
-
-No inicia la captura: la selección se devuelve a MainWindow al aceptar.
-"""
+"""Configuración inicial de fuente, número de canales y simulación."""
 from __future__ import annotations
 
 from PySide6.QtCore import Slot
@@ -216,7 +213,6 @@ class AcquisitionSourceDialog(QDialog):
         self._pending_audio_profile = None
         self.audio_cal_note = self._note('Calibración: disponible después de iniciar la adquisición.')
         layout.addWidget(self.audio_cal_note)
-        # CALIBRACION_VERTICAL_SELECTOR_V2
         # Los perfiles se gestionan desde Configuración → Calibración vertical.
         self.audio_device.currentIndexChanged.connect(self._audio_calibration_visibility)
         self.audio_device.currentIndexChanged.connect(self._audio_rate_refresh)
@@ -242,7 +238,6 @@ class AcquisitionSourceDialog(QDialog):
         self.audio_cal_note.setVisible(physical)
         self.audio_gain_setting.clear()
         self.audio_cal_note.setText('Calibración: iniciá la adquisición y abrí Configuración → Calibración vertical. Allí podés calibrar o recuperar un perfil.')
-
 
     @Slot()
     def refresh_audio_devices(self, selected=None):
