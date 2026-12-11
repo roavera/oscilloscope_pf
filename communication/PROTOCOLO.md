@@ -9,13 +9,12 @@ El código que lo implementa es `protocol.py` (constantes y conversiones), `fram
 |---|---|---|---|
 | 0 | 1 | sync | `0xAA` |
 | 1 | 1 | sync | `0x55` |
-| 2 | 1 | tipo | `0x01` audio · `0x02` texto |
+| 2 | 1 | tipo | `0x01` estéreo · `0x02` texto · `0x03` CH1 · `0x04` CH2 |
 | 3 | 1 | seq | contador de tramas de 8 bits (255 → 0). Sube también con las tramas descartadas y con las de texto |
-| 4 | 2 | n | audio: frames estéreo (siempre **256**) · texto: caracteres (≤ 64) |
-| 6 | … | payload | audio: n × `[L0 L1 L2 R0 R1 R2]` (24 bits con signo, LSB primero) · texto: ASCII imprimible, sin terminador |
+| 4 | 2 | n | audio: muestras por canal (**256** por trama) · texto: caracteres (≤ 64) |
+| 6 | … | payload | mono: 3 bytes por muestra · estéreo: n × `[L0 L1 L2 R0 R1 R2]` (24 bits con signo, LSB primero) · texto: ASCII imprimible, sin terminador |
 
-* **fs = 97 656,25 Hz** (reloj del I2S). No viaja en el protocolo: está en `FIRMWARE_FS` y en
-  `config/defaults.py` (`BLACKPILL_FS`). El lector mide cuántas muestras llegan por segundo y avisa si no coincide.
+* **fs = 97 656,25 Hz** (reloj del I2S). No viaja en el protocolo: está en `FIRMWARE_FS`. El lector mide cuántas muestras llegan por segundo y avisa si no coincide.
 * Ancho de banda: 97 656,25 × 6 B ≈ 586 kB/s más encabezados (≈ 588 kB/s medido con el simulador).
 * Normalización: muestra / 2²³ → [−1, 1). Fondo de escala = 0 dBFS.
 

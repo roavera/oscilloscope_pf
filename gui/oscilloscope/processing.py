@@ -41,7 +41,6 @@ class ProcessingMixin:
         elif self.acquisition_processor.get_mode() == "fastact":
             self._reset_fastact()
 
-
     def reset_accumulation(self, _checked=False):
         """Reinicia los historiales, manteniendo modo, N, conexión y RUN/STOP."""
         if self._closed:
@@ -83,7 +82,6 @@ class ProcessingMixin:
         self._reset_processing(use_buffered=True)
         self.update_controls_state()
 
-
     def _clear_trigger_history(self, *, preserve_display=False):
         """Reinicia el procesamiento; puede conservar la última captura visible."""
         self.trigger_found = False
@@ -100,7 +98,6 @@ class ProcessingMixin:
             self.last_math = None
             self.capture_archive.clear()
         self._reset_processing(use_buffered=True)
-
 
     def set_acquisition_mode(self, mode):
         if mode not in ("sampling", "peak_detect", "average", "envelope", "high_resolution", "roll", "fastact"):
@@ -137,7 +134,6 @@ class ProcessingMixin:
         self.controls.set_acquisition_mode(mode)
         self.update_controls_state()
 
-
     def set_high_resolution_factor(self, factor):
         if factor != self.acquisition_processor.get_high_resolution_factor():
             self.acquisition_processor.set_high_resolution_factor(factor)
@@ -156,7 +152,6 @@ class ProcessingMixin:
         self.controls.acquisition_controls.set_peak_bucket_size(count)
         self.update_controls_state()
 
-
     def set_average_count(self, count):
         if count != self.acquisition_processor.get_average_count():
             self.acquisition_processor.set_average_count(count)
@@ -165,7 +160,6 @@ class ProcessingMixin:
         self.controls.acquisition_controls.set_average_count(count)
         self.update_controls_state()
 
-
     def set_envelope_count(self, count):
         if count != self.acquisition_processor.get_envelope_count():
             self.acquisition_processor.set_envelope_count(count)
@@ -173,7 +167,6 @@ class ProcessingMixin:
             self.trigger_found = False
         self.controls.acquisition_controls.set_envelope_count(count)
         self.update_controls_state()
-
 
     def _reset_continuous_filter(self):
         """Descarta estados y buffer procesado; RAW y su contador se conservan."""
@@ -411,7 +404,6 @@ class ProcessingMixin:
 
         self.update_controls_state()
 
-
     def _process_triggered_captures(self, data, first_sample, raw_data=None, filtered_data=None):
         """Acumula un lote acotado por tick; Auto no mezcla barridos libres."""
         if self._pending_captures is None:
@@ -445,13 +437,11 @@ class ProcessingMixin:
             self._render_processed(result, reference)
         self.update_controls_state()
 
-
     def _archive_raw(self, samples, trigger_sample):
         config = self.acquisition_processor.get_config()
         target = {"average": config.average_count, "envelope": config.envelope_count}.get(config.mode, 1)
         capture = raw_capture(samples, self.sample_rate, trigger_sample, self.acquisition.source, config)
         self.capture_archive.add(capture, target)
-
 
     def _process_acquisition(self, acquisition, *, already_filtered=False):
         self._last_high_resolution_factor = (
@@ -487,7 +477,6 @@ class ProcessingMixin:
                 np.column_stack([result.maximum for result in results]),
             )
         return np.column_stack(results)
-
 
     def _show_acquisition(self, acquisition, trigger_sample=None, *, raw_acquisition=None, filtered_acquisition=None):
         """

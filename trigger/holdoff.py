@@ -1,8 +1,4 @@
-"""Tiempo mínimo entre eventos de trigger, en la escala de las muestras.
-
-Un único estado compartido por Sampling/Peak/HiRes y por los capturadores
-Average/Envelope/FastAct. No se mide en tiempo de GUI ni en ticks USB.
-"""
+"""Tiempo mínimo entre eventos de trigger, en la escala de las muestras."""
 from __future__ import annotations
 
 import math

@@ -1,13 +1,4 @@
-"""Interpolación exclusivamente VISUAL para las trazas del osciloscopio.
-
-No reemplaza muestras adquiridas, no cambia fs ni altera el trigger, MATH,
-cursores o las capturas exportadas. No necesita SciPy.
-
-* none: puntos originales (la GUI decide cómo dibujarlos).
-* linear: segmentos lineales originales.
-* sinc: reconstrucción aproximada sinc-Lanczos con ventana de 8 muestras
-        por lado; solo con muestreo temporal uniforme.
-"""
+"""Interpola las trazas para su representación en pantalla."""
 from __future__ import annotations
 
 import numpy as np
@@ -74,4 +65,3 @@ def interpolate_display(x, y, mode: str, *, max_points: int = MAX_DISPLAY_POINTS
     dense_times = np.append((times[:-1,None]+np.diff(times)[:,None]*fractions[None,:]).ravel(),times[-1])
     dense_values = _lanczos_sinc(samples,factor)
     return dense_times,dense_values
-

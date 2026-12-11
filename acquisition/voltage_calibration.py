@@ -1,10 +1,4 @@
-"""Perfiles de escala vertical del osciloscopio.
-
-Las muestras de entrada son floats normalizados decodificados de PCM24, no V.
-La señal de trabajo se expresa como V = G * raw + offset, por canal.
-La Blackpill simulada usa un rango automático por canal; la Blackpill
-física NO recibe una escala nominal inventada hasta realizar calibración.
-"""
+"""Perfiles de escala vertical del osciloscopio."""
 
 from __future__ import annotations
 
@@ -43,11 +37,7 @@ class ChannelCalibration:
 
 
 class VoltageCalibration:
-    """Escalas por fuente y canal. Solo las de la Blackpill física son editables.
-
-    Sounddevice conserva su amplitud digital, sin asignar voltios físicos.
-    La simulación usa exactamente el rango virtual del codificador PCM24.
-    """
+    """Gestiona la escala del simulador y los perfiles de Blackpill y audio."""
 
     def __init__(self, path: Path | None = None):
         self.path = Path(path) if path is not None else CALIBRATION_PATH
@@ -87,7 +77,6 @@ class VoltageCalibration:
         profile = self.audio_profiles.get(self._audio_key, {})
         return all(bool(profile.get(f'ch{ch}', {}).get('verified', False))
                    for ch in range(1, self._audio_channels + 1))
-
 
     def profile(self, source: str, channel: int) -> ChannelCalibration:
         if channel not in (1, 2):

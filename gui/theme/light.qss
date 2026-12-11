@@ -1,3 +1,5 @@
+/* Estilos del tema claro. */
+
 QWidget { color: #294359; font-family: "Segoe UI"; font-size: 10pt; }
 
 QMainWindow, QDialog {

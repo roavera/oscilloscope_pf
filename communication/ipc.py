@@ -1,31 +1,4 @@
-"""
-El canal de comandos entre la GUI y el proceso de captura.
-
-El puerto serie lo tiene abierto el PROCESO DE CAPTURA (así el audio no se frena cuando la GUI redibuja). La GUI
-no puede abrir el mismo puerto, entonces le pasa los comandos por una cola y recibe por otra los avisos:
-
-    GUI (DeviceClient)  ──requests──►  proceso de captura (worker.py)  ──►  puerto serie  ──►  placa
-                        ◄───events───                                  ◄──  tramas de texto, pérdidas, estadísticas
-
-Las dos colas se crean nuevas en cada Run (si el proceso de captura se mata a la fuerza, una cola puede quedar
-con el candado tomado) y NUNCA bloquean: si se llenan, el mensaje nuevo se descarta. Por eso conviene llamar a
-poll() seguido; `AudioEngine.device` lo hace cada vez que se lo consulta.
-
-Eventos captura -> GUI (tuplas simples):
-    ("sent",  req_id, pos, t, texto)   el comando salió por el puerto cuando ya habían entrado `pos` muestras al buffer
-    ("text",  texto, pos, t)           trama de texto de la placa (por ejemplo "PONG")
-    ("loss",  pos, tramas, t)          faltaron `tramas` tramas de audio justo en la muestra `pos` (varios saltos
-                                       seguidos se juntan en un solo aviso para no inundar la cola)
-    ("stats", dict)                    contadores del enlace (LinkStats + fs medida), una vez por segundo
-    ("error", req_id, mensaje)         un comando no se pudo mandar
-    ("channel", canal, pos, t)         el lector pasó a entregar el canal "L" o "R" desde la muestra `pos`
-
-Pedidos GUI -> captura: (req_id, texto) es un comando para la placa; ("channel", "L"|"R") es para el lector
-(qué canal de la placa pasa al buffer) y no viaja por el puerto.
-`pos` cuenta muestras mono desde el Run, igual que H_TOTAL del buffer compartido: sirve para ubicar en el audio
-el instante en que se mandó un comando (con la demora del USB y del lazo principal del firmware, ver PROTOCOLO.md).
-`t` es time.perf_counter() del proceso de captura (en Windows, Linux y macOS es el mismo reloj en todos los procesos).
-"""
+"""Intercambia comandos entre la interfaz y el proceso de captura."""
 from __future__ import annotations
 
 import queue

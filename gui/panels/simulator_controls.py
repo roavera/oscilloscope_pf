@@ -167,5 +167,3 @@ class SimulatorControls(QGroupBox):
             "noise": self.noise.value(),
             "duty": self.duty.value() / 100.0,
         }
-
-

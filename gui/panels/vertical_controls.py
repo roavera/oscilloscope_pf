@@ -131,8 +131,7 @@ class VerticalControls(QGroupBox):
         self.center_button.hide()
         self.center_button.setFixedWidth(28)
         self.center_button.setToolTip("Centrar posición vertical")
-        
-        
+
         position_layout.addStretch(1)
         columns.addWidget(position_panel, 1)
 
@@ -213,5 +212,3 @@ class VerticalControls(QGroupBox):
         del blocker
         actual_position = self.position_knob.numeric_value()
         self.position_label.setText(f"{actual_position:+.2f} div")
-
-

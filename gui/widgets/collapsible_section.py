@@ -1,4 +1,3 @@
-
 """Sección plegable reutilizable para los controles del osciloscopio."""
 
 from PySide6.QtCore import Qt, Signal
@@ -35,9 +34,7 @@ class CollapsibleSection(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # ============================================================
         # ENCABEZADO
-        # ============================================================
 
         self.header = QToolButton(self)
         self.header.setObjectName("collapsibleHeader")
@@ -68,9 +65,7 @@ class CollapsibleSection(QWidget):
 
         layout.addWidget(self.header)
 
-        # ============================================================
         # CONTENIDO PLEGABLE
-        # ============================================================
 
         self.body = QFrame(self)
 
@@ -83,18 +78,14 @@ class CollapsibleSection(QWidget):
 
         layout.addWidget(self.body)
 
-        # ============================================================
         # CONEXIONES
-        # ============================================================
 
         self.header.toggled.connect(self.set_expanded)
 
         self.update_theme()
         self.set_expanded(expanded)
 
-    # ================================================================
     # TEMA VISUAL
-    # ================================================================
 
     def update_theme(self):
         """Adapta los colores al tema activo de Qt."""
@@ -166,9 +157,7 @@ class CollapsibleSection(QWidget):
 
         super().changeEvent(event)
 
-    # ================================================================
     # EXPANDIR / CONTRAER
-    # ============================================================
 
     def set_expanded(self, expanded: bool):
         expanded = bool(expanded)

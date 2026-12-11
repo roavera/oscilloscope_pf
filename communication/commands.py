@@ -1,17 +1,4 @@
-"""
-Comandos PC -> placa. Cada comando es UNA línea de texto ASCII terminada en '\\n' (nunca '\\r\\n'):
-
-    LFREQ:1000.0\\n      LAMP:50\\n      LON\\n      STREAM:1\\n      PING\\n
-
-La placa los acumula en un buffer de 128 bytes y, cuando llega el '\\n', los interpreta con strcmp/strncmp
-(distingue mayúsculas de minúsculas). Un comando que no conoce lo IGNORA en silencio: no hay mensaje de
-error ni confirmación, así que "no pasó nada" puede ser un comando mal escrito.
-
-Para AGREGAR un comando: escribí una función como las de abajo (valida los argumentos y devuelve un
-`Command`) y sumá una fila a COMMAND_TABLE. Si cambia el estado de transmisión,
-actualizá también stream_state() y el manejo de ese estado en la sesión.
-Este módulo construye bytes; no abre el puerto ni espera respuestas.
-"""
+"""Construye los comandos de texto que recibe la Blackpill."""
 from __future__ import annotations
 
 import math
@@ -43,9 +30,7 @@ class OutputMode(str, Enum):
     SINGLE_ENDED = "SE"
 
 
-# ======================================================================================
 #  El comando en sí
-# ======================================================================================
 @dataclass(frozen=True)
 class Command:
     text: str                      # la línea sin el '\n', por ejemplo "LFREQ:1000.0"
@@ -73,9 +58,7 @@ class Command:
         return self.text
 
 
-# ======================================================================================
 #  Validación y formato de argumentos
-# ======================================================================================
 def _channel(ch):
     try:
         return Channel(str(getattr(ch, "value", ch)).upper())
@@ -107,9 +90,7 @@ def _num(v):
     return s
 
 
-# ======================================================================================
 #  Generador de señales (salida del PCM3060)
-# ======================================================================================
 def set_frequency(channel, hz):
     """LFREQ:<Hz> / RFREQ:<Hz>  -  frecuencia de la señal del canal (la placa usa atof)."""
     ch = _channel(channel)
@@ -161,9 +142,7 @@ def set_output_mode(mode):
     return Command(m.value)
 
 
-# ======================================================================================
 #  Códec y envío de audio
-# ======================================================================================
 def codec_adc(on):
     """ADC:<0|1>  -  enciende o apaga el ADC del PCM3060."""
     return Command(f"ADC:{1 if on else 0}")

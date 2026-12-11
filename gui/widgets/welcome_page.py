@@ -1,8 +1,4 @@
-"""Bienvenida neón animada. Compatible con MainWindow: start_requested.
-
-No requiere imágenes ni bibliotecas adicionales fuera de PySide6.
-Las ondas son decorativas; no representan datos adquiridos.
-"""
+"""Muestra la bienvenida y permite iniciar el osciloscopio."""
 from __future__ import annotations
 from gui.theme.day_style import is_day, day_color
 

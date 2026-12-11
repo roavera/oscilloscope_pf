@@ -127,12 +127,10 @@ class HorizontalControls(QGroupBox):
         self.center_button.setFixedHeight(24)
         position_column.addWidget(position_title)
         position_column.addWidget(self.position_knob, 0, Qt.AlignmentFlag.AlignHCenter)
-        
+
         self.position_time_label = QLabel(self)
         self.position_time_label.hide()
         self.position_time_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        
-        
 
         knobs_row.addLayout(time_column, 1)
         knobs_row.addLayout(position_column, 1)
@@ -419,4 +417,3 @@ class HorizontalControls(QGroupBox):
             value, unit = seconds, "s"
         text = f"{value:+.4g}" if signed else f"{value:.4g}"
         return f"{text} {unit}"
-

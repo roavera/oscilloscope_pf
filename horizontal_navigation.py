@@ -1,11 +1,4 @@
-"""Modelo temporal sin dependencias gráficas para inspección de capturas.
-
-Convenciones:
-  t=0 es el evento de disparo (o referencia virtual de un barrido libre).
-  delay>0 desplaza la ventana hacia muestras posteriores al evento.
-  reference es la fracción horizontal donde cae t=0 cuando delay=0.
-  zoom aumenta la magnificación sin modificar Time/div de adquisición.
-"""
+"""Modelo temporal sin dependencias gráficas para inspección de capturas."""
 
 from dataclasses import dataclass
 from math import ceil, floor, isfinite

@@ -60,7 +60,6 @@ class CompactLevelInput(QDoubleSpinBox):
         self._editing = False
         self._refresh_text()
 
-
     def resizeEvent(self, event):
         super().resizeEvent(event)
         if self.buttonSymbols() == QDoubleSpinBox.ButtonSymbols.NoButtons:

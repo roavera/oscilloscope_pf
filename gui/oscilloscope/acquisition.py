@@ -66,7 +66,6 @@ class AcquisitionMixin:
             # Fuentes síncronas y conexión USB que termine inmediatamente.
             self._on_reader_state(generation, self.acquisition.state)
 
-
     def _on_reader_state(self, generation, state):
         if self._closed or generation != self._source_generation:
             return
@@ -94,7 +93,6 @@ class AcquisitionMixin:
         self.update_controls_state()
         self.acquisition_state_changed.emit(state)
 
-
     def _on_reader_error(self, generation, error):
         if self._closed or generation != self._source_generation:
             return
@@ -111,7 +109,6 @@ class AcquisitionMixin:
             self.acquisition_state_changed.emit("error")
             self.acquisition_error.emit(message)
 
-
     def _on_discontinuity(self, generation):
         """Hilo lector: cortar el historial antes de agregar nuevas muestras."""
         with self._buffer_lock:
@@ -120,7 +117,6 @@ class AcquisitionMixin:
             self.buffer.clear()
             self._new_data = False
             self._pending_discontinuity = True
-
 
     def disconnect_acquisition(self):
         """Cierra la fuente; invalida los avisos pendientes del lector anterior."""
@@ -141,14 +137,12 @@ class AcquisitionMixin:
         self.update_controls_state()
         self.acquisition_state_changed.emit("stopped")
 
-
     def reconnect_acquisition(self):
         """Reabre la fuente actual usando el puerto configurado."""
         if self._closed:
             return
         self.disconnect_acquisition()
         self.start_acquisition()
-
 
     def connect_blackpill(self, port=None, *, simulated=False):
         """port=None busca el COM automáticamente. Adquisición estéreo."""
@@ -158,7 +152,6 @@ class AcquisitionMixin:
         self.acquisition.usb_port = port
         self.acquisition.usb_simulated = bool(simulated)
         self.change_acquisition_source(AcquisitionManager.BLACKPILL_USB)
-
 
     def change_acquisition_source(self, source, sample_rate=None):
         """Cambia la fuente. USB permanece conectando hasta recibir audio."""
@@ -190,19 +183,17 @@ class AcquisitionMixin:
                 self.set_trigger_type("edge")
             if self.trigger_channel == 2:
                 self.set_trigger_channel(1)
-        
+
         self.controls.set_simulator_visible(
             source == AcquisitionManager.SIMULATOR
         )
         self.start_acquisition()
-
 
     def _apply_simulator_panel(self):
         for channel, panel in ((0, self.controls.simulator_controls),
                                (1, self.controls.simulator_controls_ch2)):
             if channel < self.acquisition.channels:
                 self._configure_simulator_channel(channel, panel.get_settings())
-
 
     def _configure_simulator_channel(self, channel, settings):
         if self.acquisition.source == AcquisitionManager.SIMULATOR and self.acquisition.is_running:
@@ -222,14 +213,11 @@ class AcquisitionMixin:
             except (ValueError, RuntimeError) as exc:
                 self.acquisition_error.emit(str(exc))
 
-
     def _on_simulator_settings_changed(self, settings):
         self._configure_simulator_channel(0, settings)
 
-
     def _on_simulator_ch2_settings_changed(self, settings):
         self._configure_simulator_channel(1, settings)
-
 
     def configure_simulator(self, channel=0, **kwargs):
         """API de bajo nivel: parámetros en unidades PCM24 normalizadas.
@@ -244,7 +232,6 @@ class AcquisitionMixin:
         self._reset_processing()
         self._reset_continuous_filter()
         self.update_controls_state()
-
 
     def reset_acquisition(self, sample_rate):
         """Descarta muestras previas y actualiza la base temporal."""
@@ -268,9 +255,8 @@ class AcquisitionMixin:
             getattr(self.acquisition, 'audio_profile_key', None) if self.acquisition.source == AcquisitionManager.AUDIO else None,
             self.acquisition.channels,
         )
-        self.plot.set_calibration_label(
-            self.voltage_calibration.status(self.acquisition.source),
-            in_volts=self.voltage_calibration.has_volts(self.acquisition.source),
+        self.plot.set_voltage_units(
+            self.voltage_calibration.has_volts(self.acquisition.source),
         )
         self.display_samples = max(
             2, int(self.sample_rate * self.time_per_division
@@ -289,7 +275,6 @@ class AcquisitionMixin:
         self._last_math_reference = None
         self._last_peak_capture = None
         self._last_peak_config = None
-
 
     def on_samples_received(self, data, generation=None):
         """Recibe pares estéreo sin descartar ni desalinear canales."""
@@ -312,7 +297,6 @@ class AcquisitionMixin:
                 return
             self.buffer.add_samples(samples)
             self._new_data = True
-
 
     def run(self):
         """Inicia o reanuda la visualización del osciloscopio."""
@@ -343,7 +327,6 @@ class AcquisitionMixin:
 
         self.update_controls_state()
 
-
     def stop(self):
         """Congela la pantalla sin desconectar la fuente de datos."""
 
@@ -357,13 +340,11 @@ class AcquisitionMixin:
         # No modificar la captura original del archivo ni del procesador.
         self.update_controls_state()
 
-
     def toggle_run_stop(self):
         if self.running:
             self.stop()
         else:
             self.run()
-
 
     def single(self):
         if (self._closed or self._audio_error is not None
@@ -388,7 +369,6 @@ class AcquisitionMixin:
 
         self.controls.set_trigger_mode("Single")
         self.update_controls_state()
-
 
     def shutdown(self):
         if self._closed:

@@ -1,4 +1,4 @@
-"""Ventana principal """
+"""Coordina la ventana principal, las fuentes y la barra de estado."""
 
 from PySide6.QtCore import Qt, QTimer, Slot, QPropertyAnimation, QEasingCurve
 from PySide6.QtGui import QAction, QActionGroup
@@ -114,7 +114,7 @@ class MainWindow(QMainWindow):
         self._last_error = None
         self._error_box = None
         self._pending_physical_generator = None
-        
+
         self.theme_manager = ThemeManager(self)
         self.theme_manager.apply_theme(self.theme_manager.current_theme)
 
@@ -160,7 +160,7 @@ class MainWindow(QMainWindow):
             self._on_acquisition_state
         )
         self.oscilloscope.acquisition_error.connect(self._show_error)
-        
+
         self._create_appearance_menu()
         self._create_display_menu()
         # Los cursores siguen disponibles en la pestaña CURSORES.
@@ -173,8 +173,7 @@ class MainWindow(QMainWindow):
         self.status_timer.timeout.connect(self._update_status)
         self.status_timer.start()
         self._update_status()
-        
-    
+
     def _transition_to(self, page):
         """Transición suave al cambiar de página."""
         if self.pages.currentWidget() is page:
@@ -422,7 +421,6 @@ class MainWindow(QMainWindow):
             self.theme_manager.current_theme
         )
 
-
     def _update_theme_actions(self, theme):
         self.dark_action.setChecked(theme == "dark")
         self.light_action.setChecked(theme == "light")
@@ -450,7 +448,6 @@ class MainWindow(QMainWindow):
             )
             self.oscilloscope._restore_splitter_width()
         self.statusBar().showMessage("Configuración de fábrica restaurada", 3000)
-
 
     def _create_acquisition_menu(self):
         # OSCILLOSCOPE_MENU_LAYOUT_V2
@@ -500,8 +497,8 @@ class MainWindow(QMainWindow):
         except Exception as exc:
             self._show_error(str(exc))
         finally:
-            self._update_status() 
-    
+            self._update_status()
+
     def _set_grid_enabled(self, enabled):
         self.oscilloscope.plot.set_grid_enabled(enabled)
 
@@ -509,7 +506,6 @@ class MainWindow(QMainWindow):
             "display/grid_enabled",
             enabled,
         )
-
 
     def _set_grid_intensity(self, value):
         self.oscilloscope.plot.set_grid_intensity(value)
@@ -522,7 +518,7 @@ class MainWindow(QMainWindow):
             "display/grid_intensity",
             value,
         )
-    
+
     def _create_display_menu(self):
         """Selector independiente de apariencia del gráfico."""
 
@@ -563,11 +559,8 @@ class MainWindow(QMainWindow):
             saved = "dark"
 
         self._set_display_theme(saved)
-        
-        
-        # --------------------------------------------------
+
         # CONTROLES DE GRILLA
-        # --------------------------------------------------
 
         menu.addSeparator()
 
@@ -641,7 +634,6 @@ class MainWindow(QMainWindow):
         self.display_light_action.setChecked(
             theme == "light"
         )
-
 
     @Slot(QAction)
     def _on_source_selected(self, action):
@@ -764,70 +756,39 @@ class MainWindow(QMainWindow):
         )
         if source == manager.SIMULATOR:
             channels = "CH1/CH2" if manager.channels == 2 else "CH1"
-            text += f" | Transporte simulado · PCM24 · {channels} · amplitud sin calibrar"
+            text += f" | Transporte simulado · PCM24 · {channels}"
         if source == manager.BLACKPILL_USB:
             port = manager.usb_port or "automático"
             channels = "CH1/CH2" if manager.channels == 2 else "CH1"
-            text += f" | Puerto configurado: {port} | {channels} · amplitud sin calibrar"
+            text += f" | Puerto configurado: {port} | {channels}"
         status_bar = self.statusBar()
         if not hasattr(self, "_calibration_state_label"):
             self._calibration_state_label = QLabel("")
             self._calibration_state_label.setObjectName("calibrationStateLabel")
             self._calibration_state_label.setMinimumWidth(220)
-            self._calibration_state_label.setStyleSheet(
-                "padding: 2px 8px; border-radius: 6px; font-weight: 600;"
-            )
             status_bar.addPermanentWidget(self._calibration_state_label)
 
         calibration = self.oscilloscope.voltage_calibration
-        cal_text = ""
-        cal_style = ""
+        cal_text = calibration.status(source)
         if source == manager.SIMULATOR:
             cal_text = "Escala virtual automática"
-            cal_style = (
-                "background-color: #143247; color: #8DEBFF;"
-                "border: 1px solid #2AA9C4; padding: 2px 8px; border-radius: 6px;"
-            )
-        elif source == manager.BLACKPILL_USB:
-            if calibration.has_volts(source):
-                cal_text = "Blackpill calibrada"
-                cal_style = (
-                    "background-color: #163B2B; color: #9EF1B5;"
-                    "border: 1px solid #2A9C58; padding: 2px 8px; border-radius: 6px;"
-                )
-            else:
-                cal_text = "Blackpill sin calibrar"
-                cal_style = (
-                    "background-color: #4A3411; color: #FFD58A;"
-                    "border: 1px solid #B9862A; padding: 2px 8px; border-radius: 6px;"
-                )
+            colors = ("#143247", "#8DEBFF", "#2AA9C4")
+        elif (source == manager.AUDIO and isinstance(manager.device, (tuple, list))
+              and manager.device and manager.device[0] == "loopback"):
+            cal_text = "Loopback · unidades digitales"
+            colors = ("#23324A", "#C7D6EB", "#58718F")
+        elif calibration.has_volts(source):
+            colors = ("#163B2B", "#9EF1B5", "#2A9C58")
         else:
-            device = manager.device
-            kind = device[0] if isinstance(device, (tuple, list)) else "input"
-            if kind == "loopback":
-                cal_text = "Loopback · unidades digitales"
-                cal_style = (
-                    "background-color: #23324A; color: #C7D6EB;"
-                    "border: 1px solid #58718F; padding: 2px 8px; border-radius: 6px;"
-                )
-            elif calibration.has_volts(source):
-                cal_text = "Entrada calibrada"
-                cal_style = (
-                    "background-color: #163B2B; color: #9EF1B5;"
-                    "border: 1px solid #2A9C58; padding: 2px 8px; border-radius: 6px;"
-                )
-            else:
-                cal_text = "Entrada sin calibrar"
-                cal_style = (
-                    "background-color: #4A3411; color: #FFD58A;"
-                    "border: 1px solid #B9862A; padding: 2px 8px; border-radius: 6px;"
-                )
+            colors = ("#4A3411", "#FFD58A", "#B9862A")
 
+        background, foreground, border = colors
+        cal_style = (
+            f"background-color: {background}; color: {foreground}; "
+            f"border: 1px solid {border}; padding: 2px 8px; border-radius: 6px;"
+        )
         self._calibration_state_label.setText(cal_text)
         self._calibration_state_label.setStyleSheet(cal_style)
-        if cal_text:
-            text += f" | {cal_text}"
-
         status_bar.showMessage(text)
         self._refresh_generator_status()
 

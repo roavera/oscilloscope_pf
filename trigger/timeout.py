@@ -1,11 +1,4 @@
-"""Timeout Trigger: dispara tras ausencia prolongada de cruces.
-
-El evento ocurre cuando la señal lleva `timeout_us` en HIGH/LOW sin
-cambiar de estado. Para conservar estado entre bloques USB, usar
-`set_window_start(first_sample)` antes de `crossings` / `find`.
-
-Esta clase comparte crossings/find/capture y Holdoff con Edge_Trigger.
-"""
+"""Timeout Trigger: dispara tras ausencia prolongada de cruces."""
 from __future__ import annotations
 
 import math

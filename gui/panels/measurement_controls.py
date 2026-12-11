@@ -1,3 +1,4 @@
+"""Muestra las mediciones de ambos canales."""
 
 from PySide6.QtCore import Signal, Qt
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel,
@@ -328,4 +329,3 @@ class MeasurementControls(QWidget):
         if unit == "V" and 0 < abs(number) < 1:
             return f"{number * 1000:.5g} mV"
         return f"{number:.5g} {unit}"
-

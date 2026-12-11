@@ -1,21 +1,4 @@
-"""Lector Blackpill: sesión -> muestras normalizadas + avisos de continuidad.
-
-No crea hilos ni dibuja: open/read_chunk/close deben ejecutarse en el hilo
-(o proceso) de adquisición. No llamar sus métodos concurrentemente.
-
-channel='L' o 'R': read_chunk devuelve float32 (N,), compatible con el lector
-original. channel='LR': devuelve (N, 2), columnas L/R simultáneas.
-La propiedad channels identifica las columnas/canal de la salida.
-
-read_chunk() -> (samples, discontinuity, offset).
-Si discontinuity es True, el historial debe cortarse antes de samples[offset:].
-Si hay varios cortes, offset señala el ÚLTIMO: solo ese sufijo es continuo.
-take_restart() avisa un cambio de canal/reinicio solicitado (offset 0).
-No mezclar buffers de distintas selecciones de canal.
-
-Requiere los protocol.py, framing.py, commands.py y session.py actualizados.
-El simulator.py original solo admite STREAM:1; debe actualizarse para L/R.
-"""
+"""Recibe muestras de la Blackpill y detecta discontinuidades."""
 from __future__ import annotations
 
 import time
@@ -154,6 +137,7 @@ class BlackPillReader:
         return SerialTransport(find_blackpill_port(self._usb_ids, self._port))
 
     def read_chunk(self):
+        """Devuelve muestras, indicador de corte e índice del último corte del bloque."""
         if self.session is None:
             raise CommunicationError('La Blackpill no está abierta: falta open().')
         self._serve_requests()
@@ -371,4 +355,3 @@ class BlackPillReader:
     def _emit(self, event):
         if self._ctrl is not None:
             self._ctrl.emit(event)
-

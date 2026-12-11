@@ -1,10 +1,4 @@
-"""Detección Edge compartida por todos los modos de adquisición.
-
-El acondicionamiento solamente se utiliza para ubicar el disparo. Las
-muestras que recibe el procesador de adquisición siguen siendo las originales.
-
-No implementa holdoff; eso corresponde a una etapa posterior.
-"""
+"""Detección Edge compartida por todos los modos de adquisición."""
 from __future__ import annotations
 
 from dataclasses import dataclass

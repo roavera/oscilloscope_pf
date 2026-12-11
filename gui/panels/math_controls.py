@@ -182,13 +182,13 @@ class MathControls(QGroupBox):
             return f"√({unit})"
         return unit
 
-    def set_units(self, label, calibrated, operation="add"):
+    def set_units(self, calibrated, operation="add"):
         self._unit_suffix = self.result_unit(operation, calibrated)
         if operation in {"greater", "less", "greater_equal", "less_equal", "equal",
                          "and", "or", "xor"}:
             self.units_label.setText("Resultado lógico: 0 = bajo · 1 = alto")
         else:
-            self.units_label.setText(f"Escala MATH: {label} · {self._unit_suffix}/div")
+            self.units_label.setText(f"Escala MATH: {self._unit_suffix}/div")
         for index in range(self.scale_combo.count()):
             value = float(self.scale_combo.itemData(index))
             self.scale_combo.setItemText(index, f"{value:g} {self._unit_suffix}/div")

@@ -1,8 +1,4 @@
-"""Controles compactos de adquisición para el panel frontal LeCroy.
-
-Mantiene la API y los identificadores internos utilizados por el controlador.
-Los ajustes avanzados se muestran en un diálogo no modal.
-"""
+"""Controles compactos de adquisición para el panel frontal LeCroy."""
 
 from PySide6.QtCore import Signal, QSignalBlocker
 from PySide6.QtWidgets import (
@@ -326,7 +322,3 @@ class AcquisitionControls(QGroupBox):
         if not enabled and self.interpolation_combo.currentIndex() == index:
             raise ValueError("No se puede deshabilitar la interpolación seleccionada.")
         self.interpolation_combo.model().item(index).setEnabled(bool(enabled))
-
-
-
-

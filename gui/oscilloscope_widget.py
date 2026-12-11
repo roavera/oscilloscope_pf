@@ -54,9 +54,7 @@ class OscilloscopeWidget(
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        # ============================================================
         # ADQUISICIÓN
-        # ============================================================
 
         self.capture_archive = CaptureArchive()
         self.sample_rate = 48000
@@ -66,9 +64,7 @@ class OscilloscopeWidget(
         self.ch2_volts_per_division = 0.02
         self.ch2_position_divisions = 0.0
 
-        # ============================================================
         # PANTALLA Y ESCALAS
-        # ============================================================
 
         self.horizontal_divisions = 12
         self.vertical_divisions = 8
@@ -102,18 +98,14 @@ class OscilloscopeWidget(
             ),
         )
 
-        # ============================================================
         # TRIGGER
-        # ============================================================
 
         self.trigger_level = 0.0
         self.trigger_slope = "Rising"
         self.trigger_position = 0.5
         self.trigger_mode = "Auto"
 
-        # ============================================================
         # ESTADO
-        # ============================================================
 
         self.running = False
         self.single_mode = False
@@ -140,9 +132,7 @@ class OscilloscopeWidget(
         self._last_trigger_index = None
         self._last_fractional_offset = 0.0
 
-        # ============================================================
         # COMPONENTES
-        # ============================================================
 
         self.buffer = StereoBuffer(self.sample_rate)  # Muestras PCM24 normalizadas
         self.voltage_calibration = VoltageCalibration()
@@ -150,7 +140,7 @@ class OscilloscopeWidget(
         self._roll_history = None
         self._fastact_density = None
         self._fastact_last_refresh = monotonic()
-        
+
         # Procesador de modos de adquisición
         self.acquisition_processor = AcquisitionProcessor()
         self.acquisition_processor.set_mode("sampling")
@@ -201,9 +191,8 @@ class OscilloscopeWidget(
         self.controls.ch2_controls.set_volts_per_division(self.ch2_volts_per_division)
         self.controls.ch2_controls.set_position(self.ch2_position_divisions)
         self.plot.set_channel_settings(2, scale=self.ch2_volts_per_division)
-        self.plot.set_calibration_label(
-            self.voltage_calibration.status(self.acquisition.source),
-            in_volts=self.voltage_calibration.has_volts(self.acquisition.source),
+        self.plot.set_voltage_units(
+            self.voltage_calibration.has_volts(self.acquisition.source),
         )
         self.cursor_controls = self.controls.cursor_controls
         self.create_interface()
@@ -243,7 +232,6 @@ class OscilloscopeWidget(
         )
         # Iniciar únicamente después de elegir fuente y canales.
 
-
     @Slot(int, str)
     def _on_reader_state(self, generation, state):
         AcquisitionMixin._on_reader_state(self, generation, state)
@@ -263,4 +251,3 @@ class OscilloscopeWidget(
     def closeEvent(self, event):
         self.shutdown()
         event.accept()
-

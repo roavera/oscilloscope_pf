@@ -35,4 +35,3 @@ def refresh_day_widgets(app):
         callback = getattr(widget, '_scope_v4_refresh', None)
         if callable(callback):
             callback()
-

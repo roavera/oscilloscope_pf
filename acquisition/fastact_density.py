@@ -1,8 +1,4 @@
-"""Mapa de intensidad FastAct: detección visual de adquisiciones poco frecuentes.
-
-Esta capa trabaja SOLO con capturas ya alineadas y calibradas. No promedia
-adquisiciones entre sí, no altera el trigger ni la entrada PCM24.
-"""
+"""Acumula capturas en el mapa de intensidad de FastAct."""
 from __future__ import annotations
 
 import math

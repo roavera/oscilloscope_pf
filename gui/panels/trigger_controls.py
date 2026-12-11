@@ -87,7 +87,7 @@ class TriggerControls(QGroupBox):
         self.zero_button.setToolTip("Restablecer nivel de disparo a 0 V")
         self.zero_button.setFixedWidth(44)
         self.zero_button.setMinimumHeight(24)
-        
+
         body.addLayout(knob_column)
 
         fields = QVBoxLayout()
@@ -619,7 +619,3 @@ class TriggerControls(QGroupBox):
             self.source_combo.setCurrentIndex(self.source_combo.findData(channel))
         finally:
             del blocker
-
-
-
-
